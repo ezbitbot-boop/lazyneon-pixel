@@ -67,12 +67,13 @@ def oklab_to_rgb(L: float, a: float, b: float) -> RGB:
     g = -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_
     bb = -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_
 
-    def enc(c: float) -> int:
-        c = min(1.0, max(0.0, c))
-        v = 1.055 * c ** (1 / 2.4) - 0.055 if c > 0.0031308 else 12.92 * c
-        return int(round(v * 255))
+    return srgb_byte(r), srgb_byte(g), srgb_byte(bb)
 
-    return enc(r), enc(g), enc(bb)
+
+def srgb_byte(c: float) -> int:
+    c = min(1.0, max(0.0, c))
+    v = 1.055 * c ** (1 / 2.4) - 0.055 if c > 0.0031308 else 12.92 * c
+    return int(round(v * 255))
 
 
 def oklch(rgb: RGB) -> tuple[float, float, float]:

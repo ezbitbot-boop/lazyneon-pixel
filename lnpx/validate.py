@@ -68,6 +68,8 @@ class Spec:
     related: list[str] = field(default_factory=list)
     color_check: bool = True
     allow_upscale: bool = False
+    cvd: str | None = None
+    cvd_threshold: float | None = None
 
     @classmethod
     def from_json(cls, path) -> "Spec":
@@ -219,6 +221,11 @@ def validate(path, spec: Spec) -> dict:
         raise ValueError("palette_exact, color_check and allow_upscale require booleans")
     if spec.input is not None and not isinstance(spec.input, str):
         raise ValueError("input must be a path string")
+    if spec.cvd not in (None, "all", "protan", "deutan", "tritan"):
+        raise ValueError("unknown CVD simulation")
+    if spec.cvd_threshold is not None and (type(spec.cvd_threshold) not in (int, float)
+            or not math.isfinite(spec.cvd_threshold) or spec.cvd_threshold < 0):
+        raise ValueError("CVD threshold must be finite and nonnegative")
     if spec.kind not in KINDS or spec.transparent not in (None, "require", "forbid"):
         raise ValueError("unknown asset kind or transparency setting")
     if spec.seamless not in ("", "x", "y", "xy", "yx") or spec.anim not in ("idle", "walk", "attack"):
@@ -264,6 +271,15 @@ def validate(path, spec: Spec) -> dict:
     m["semi_transparent_px"] = a["semi"]
     m["transparent_frac"] = _r(a["transparent"] / a["total"])
     pal = [parse_hex(c) for c in spec.palette] if spec.palette else None
+    if spec.cvd:
+        from .cvd import MATRICES, report
+        from .img import visible_colors
+        colors = pal or visible_colors(native)
+        modes = MATRICES if spec.cvd == "all" else [spec.cvd]
+        threshold = 5.0 if spec.cvd_threshold is None else spec.cvd_threshold
+        m["cvd"] = {mode: report(colors, mode, threshold) for mode in modes}
+        count = sum(len(r["collisions"]) for r in m["cvd"].values())
+        checks.append(_check("cvd", count, 0, count == 0))
     limit = spec.colors or (len(pal) if pal else None)
     if limit:
         checks.append(_check("color_limit", len(cols_used), limit, len(cols_used) <= limit))
@@ -450,6 +466,9 @@ def fixes(res: dict, spec: Spec) -> list[dict]:
         elif n == "native_resolution":
             add(n, f"image is a {res['grid']['detected_grid']}x nearest upscale", "Keep the working file at native resolution; upscale only previews.",
                 f"lnpx downscale {f} --factor {res['grid']['detected_grid']} --method center -o {f}")
+        elif n == "cvd":
+            add(n, "palette colours converge under simulated colour vision",
+                "Increase the lightness or hue separation of the pairs listed in metrics.cvd.")
         elif n == "color_limit":
             add(n, f"{c['value']} colours > {c['threshold']}", "Reduce to the limit with a shared palette (no new colours afterwards).",
                 f"lnpx quantize {f} --colors {c['threshold']} -o {f}")

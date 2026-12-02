@@ -35,7 +35,7 @@ def cmd_validate(a):
     from .validate import Spec, validate
     from .color import to_hex
     spec = Spec.from_json(a.spec) if a.spec else Spec()
-    for k in ("kind", "frames", "cols", "colors", "min_colors", "transparent", "seamless", "anim", "input", "ssim_min"):
+    for k in ("kind", "frames", "cols", "colors", "min_colors", "transparent", "seamless", "anim", "input", "ssim_min", "cvd", "cvd_threshold"):
         v = getattr(a, k)
         if v is not None:
             setattr(spec, k, v)
@@ -369,6 +369,71 @@ def cmd_bg(a):
     return 0
 
 
+def cmd_outline(a):
+    from .color import parse_hex
+    from .outline import outline
+    if a.palette and not a.selout:
+        raise ValueError("--palette requires --selout")
+    color = None if a.selout else parse_hex(a.color or "#000")
+    out = outline(open_rgba(a.image), a.position, a.diagonal, color, _palette(a.palette))
+    _emit({"output": str(save(out, _out(a, "_outline"))), "size": list(out.size)})
+    return 0
+
+def cmd_cvd(a):
+    from . import cvd
+    from .img import visible_colors
+    im = open_rgba(a.image) if a.image else None
+    if im is None and (not a.palette or a.output):
+        raise ValueError("give an image or a palette; a preview needs an image")
+    colors = _palette(a.palette) if a.palette else visible_colors(im)
+    result = cvd.report(colors, a.mode, a.threshold)
+    if a.output:
+        result["output"] = str(save(cvd.preview(im, a.mode), a.output))
+    _emit(result)
+    return 0 if result["pass"] else 1
+
+def cmd_normalmap(a):
+    from .lighting import normalmap
+    im = open_rgba(a.image)
+    source = open_rgba(a.height or a.mask) if a.height or a.mask else im
+    out = normalmap(im, source, bool(a.mask), a.strength, a.smooth)
+    _emit({"output": str(save(out, _out(a, "_normal"))), "size": list(out.size), "quantized": not a.smooth})
+    return 0
+
+def cmd_light(a):
+    from .lighting import light
+    out = light(open_rgba(a.image), open_rgba(a.normal), a.direction, _palette(a.palette))
+    _emit({"output": str(save(out, _out(a, "_lit"))), "size": list(out.size), "direction": a.direction})
+    return 0
+
+def cmd_iso(a):
+    from .iso import check
+    result = check(open_rgba(a.image), a.mode, parse_size(a.footprint) if a.footprint else None)
+    _emit(result)
+    return 0 if result["pass"] else 1
+
+def cmd_font(a):
+    from . import bitmap_font as font
+    path = Path(a.image)
+    if a.action == "render" and path.suffix.lower() == ".fnt":
+        if a.cell or a.chars is not None or a.proportional:
+            raise ValueError("a .fnt descriptor already specifies the glyph metrics")
+        sheet, glyphs, height = font.load(path)
+    else:
+        if not a.cell or a.chars is None:
+            raise ValueError("a glyph sheet requires --cell WxH and --chars in row-major order")
+        sheet = open_rgba(path)
+        cell = parse_size(a.cell)
+        height = cell[1]
+        glyphs = font.measure(sheet, cell, a.chars, a.proportional)
+    if a.action == "export":
+        output = Path(a.output) if a.output else path.with_suffix(".fnt")
+        _emit(font.export(path, output, sheet, glyphs, height))
+    else:
+        out = font.render(sheet, glyphs, height, a.text)
+        _emit({"output": str(save(out, _out(a, "_text"))), "size": list(out.size)})
+    return 0
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -434,6 +499,9 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--allow-upscale", action="store_true", help="accept a clean integer upscale (lenient)")
     v.add_argument("--style", action="store_true", help="also report specks, L-doubles, jaggies, near-duplicate colours")
     v.add_argument("--related", action="append", help="compare the first pose to another native sprite sheet (repeatable)")
+    v.add_argument("--cvd", nargs="?", const="all", choices=["all", "protan", "deutan", "tritan"],
+                   help="require palette separation under simulated colour vision (default: all three modes)")
+    v.add_argument("--cvd-threshold", type=finite_number, help="minimum simulated CIE76 distance (default 5)")
     v.set_defaults(fn=cmd_validate)
 
     def quant_args(p, palette_required=False):
@@ -603,6 +671,64 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--global", dest="global_", action="store_true", help="remove the colour everywhere, not only connected to the border")
     b.add_argument("--alpha-threshold", type=alpha_threshold, default=128)
     b.set_defaults(fn=cmd_bg)
+
+    ol = sub.add_parser("outline", help="draw a one-pixel silhouette outline")
+    ol.add_argument("image")
+    ol.add_argument("-o", "--output")
+    ol.add_argument("--position", choices=["inner", "outer"], default="outer")
+    style = ol.add_mutually_exclusive_group()
+    style.add_argument("--color", help="solid outline colour (default black)")
+    style.add_argument("--selout", action="store_true", help="shade the adjacent fill colour")
+    ol.add_argument("--palette", help="select a darker palette colour for selout")
+    ol.add_argument("--diagonal", action="store_true", help="include diagonal neighbours")
+    ol.set_defaults(fn=cmd_outline)
+
+    cv = sub.add_parser("cvd", help="simulate colour vision and report palette pairs below a CIE76 threshold")
+    cv.add_argument("image", nargs="?")
+    cv.add_argument("--palette", help="check these colours instead of the visible image colours")
+    cv.add_argument("--mode", choices=["protan", "deutan", "tritan"], default="deutan")
+    cv.add_argument("--threshold", type=finite_number, default=5.0)
+    cv.add_argument("-o", "--output", help="save the simulated image")
+    cv.set_defaults(fn=cmd_cvd)
+
+    nm = sub.add_parser("normalmap", help="generate a Sobel normal map from a height source")
+    nm.add_argument("image")
+    nm.add_argument("-o", "--output")
+    height = nm.add_mutually_exclusive_group()
+    height.add_argument("--height", help="use this same-size image's luma as height")
+    height.add_argument("--mask", help="height from mask alpha, or grey values for opaque masks")
+    nm.add_argument("--strength", type=finite_number, default=4, help="slope multiplier (default 4)")
+    nm.add_argument("--smooth", action="store_true", help="keep continuous normals instead of snapping directions")
+    nm.set_defaults(fn=cmd_normalmap)
+
+    lt = sub.add_parser("light", help="preview directional light on a sprite using a normal map")
+    lt.add_argument("image")
+    lt.add_argument("--normal", required=True, help="matching RGB(A) normal map")
+    lt.add_argument("--direction", type=finite_number, nargs=3, metavar=("X", "Y", "Z"), default=(-1, 1, 1),
+                    help="vector toward the light; axes are right, up, toward viewer")
+    lt.add_argument("--palette", help="output palette (default sprite colours plus black)")
+    lt.add_argument("-o", "--output")
+    lt.set_defaults(fn=cmd_light)
+
+    iso = sub.add_parser("iso", help="check 2:1 steps on a transparent diamond or isolated line")
+    iso.add_argument("image")
+    iso.add_argument("--mode", choices=["tile", "line"], default="tile")
+    iso.add_argument("--footprint", help="expected occupied width and height, excluding transparent padding")
+    iso.set_defaults(fn=cmd_iso)
+
+    ft = sub.add_parser("font", help="export a BMFont descriptor or render text from bitmap glyphs")
+    actions = ft.add_subparsers(dest="action", required=True)
+    for action, description in [("export", "write glyph metrics and a BMFont .fnt file"),
+                                ("render", "draw text from a glyph sheet or exported .fnt")]:
+        fp = actions.add_parser(action, help=description)
+        fp.add_argument("image", help="glyph sheet" if action == "export" else "glyph sheet or .fnt descriptor")
+        fp.add_argument("--cell", required=action == "export", help="sheet cell size WxH")
+        fp.add_argument("--chars", required=action == "export", help="characters assigned to cells in row-major order")
+        fp.add_argument("--proportional", action="store_true", help="advance by ink width plus one pixel")
+        fp.add_argument("-o", "--output")
+        if action == "render":
+            fp.add_argument("--text", required=True, help="text to render, including spaces or newlines")
+        fp.set_defaults(fn=cmd_font)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")

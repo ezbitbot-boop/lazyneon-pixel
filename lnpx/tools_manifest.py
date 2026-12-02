@@ -3,7 +3,7 @@ from __future__ import annotations
 
 TOOLS = [
     ("pixel_validate", "Hard gates (size, colours, palette, transparency, seams, sprite consistency, photo SSIM) + fix list. Exit 1 on failure.",
-     "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style]"),
+     "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style] [--cvd [MODE]] [--cvd-threshold DE]"),
     ("pixel_quantize", "Reduce to N colours (k-means Oklab, median cut, octree) or snap to a palette, optional dithering.",
      "lnpx quantize IMAGE (--colors N | --palette P) [--method kmeans|mediancut|octree] [--dither none|bayer4|floyd-steinberg|...] -o OUT"),
     ("pixel_dither", "Dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
@@ -32,6 +32,18 @@ TOOLS = [
      "lnpx tile check|preview|offset|template IMAGE [--axes xy] [-o OUT]"),
     ("pixel_bg", "Remove a flat background (border flood fill), binarize alpha, or fill transparency.",
      "lnpx bg remove|binarize|fill IMAGE [--color #hex] [--tolerance 10] -o OUT"),
+    ("pixel_outline", "Draw a one-pixel solid or selective silhouette outline.",
+     "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"),
+    ("pixel_cvd", "Simulate colour vision and report low-separation palette pairs.",
+     "lnpx cvd [IMAGE] [--palette P] [--mode protan|deutan|tritan] [--threshold DE] [-o OUT]"),
+    ("pixel_normalmap", "Convert luminance or a height mask into a Sobel normal map.",
+     "lnpx normalmap IMAGE [--height MAP | --mask MASK] [--strength N] [--smooth] -o OUT"),
+    ("pixel_light", "Preview a sprite under palette-quantised directional lighting.",
+     "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"),
+    ("pixel_iso", "Check a diamond footprint or an isolated two-across, one-down line.",
+     "lnpx iso IMAGE [--mode tile|line] [--footprint WxH]"),
+    ("pixel_font", "Export bitmap glyph metrics to BMFont or render native-grid text.",
+     "lnpx font export|render INPUT [--cell WxH --chars TEXT] [--proportional] [--text TEXT] [-o OUT]"),
     ("pixel_route", "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
      "lnpx route TASK TEXT [--quality] [--paid fable|astra]"),
 ]

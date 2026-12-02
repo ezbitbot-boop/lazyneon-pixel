@@ -65,6 +65,60 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 외곽선 · Outline
+
+`lnpx outline sprite.png --selout --palette ramp.hex --diagonal -o edge.png`
+
+기본값은 4방향 1px 검은 외곽선입니다. `--position inner`는 안쪽 경계에 그리며, `--diagonal`은 대각선 이웃도 포함합니다. 바깥 선을 모두 담으려면 투명 여백 1px을 남기세요.
+
+Any nonzero alpha marks the silhouette. The outer stroke is clipped to the canvas. Inner strokes retain the original alpha. Use `--color '#243040'` for a solid stroke or `--selout` for the shadow end of the adjacent fill's five-step ramp. With a palette, selout chooses the darker swatch nearest that shadow, keeping the fill colour if none is darker. At a junction, cardinal neighbours take priority.
+
+### 색각 시뮬레이션 · Colour vision
+
+`lnpx cvd ui.png --mode deutan --threshold 5 -o preview.png`
+
+`lnpx validate ui.png --cvd --cvd-threshold 5`
+
+제1형(protan), 제2형(deutan), 제3형(tritan)을 지원합니다. 변환 후 CIE76 ΔE가 기준보다 작은 원본 색 쌍을 JSON으로 반환합니다. 이미지 없이 `--palette`만 검사할 수도 있습니다. `validate --cvd`는 세 유형을 모두 검사하며, 하나만 검사하려면 유형 이름을 붙이세요.
+
+Simulation applies the full-severity matrix in linear sRGB, clips to the display gamut, and measures CIE76 on the resulting 8-bit colours. The default threshold is 5. A collision returns exit 1 and still writes the requested preview. Both commands check the supplied palette or, by default, all distinct visible image colours. [Machado, Oliveira & Fernandes (2009)](https://doi.org/10.1109/TVCG.2009.113)
+
+### 노멀맵과 조명 · Normals and lighting
+
+`lnpx normalmap sprite.png --height height.png --strength 4 -o normals.png`
+
+기본 높이 입력은 원본 명도입니다. 같은 크기의 높이 이미지나 `--mask`를 지정할 수 있습니다. 마스크에 투명도가 있으면 알파값을, 모두 불투명하면 명도를 사용합니다.
+
+The 3×3 Sobel operator samples alpha-weighted luma and clamps at canvas edges. The normal axes point right, up and toward the viewer. A flat surface encodes as RGB (128, 128, 255). The default snaps azimuth to 45° and tilt to 22.5° increments. Use `--smooth` for continuous slopes. Sprite alpha is preserved.
+
+`lnpx light sprite.png --normal normals.png --direction -1 1 1 --palette ramp.hex -o lit.png`
+
+벡터는 표면에서 광원을 향합니다. 예제는 왼쪽 위 앞쪽에서 비춥니다. 계산한 색을 지정한 팔레트에 맞추며 원본 알파를 유지합니다.
+
+Diffuse intensity is max(0, N·L) for unit vectors. It scales linear RGB before nearest-palette matching in Oklab. The default palette contains the visible sprite colours plus black.
+
+### 아이소메트릭 검사 · Isometric checks
+
+`lnpx iso ground.png --footprint 32x16`
+
+`lnpx iso edge.png --mode line`
+
+투명 여백을 뺀 영역에서 마름모의 가로세로 비율과 양쪽 경계의 계단을 검사합니다. 선 하나를 검사할 때는 배경을 투명하게 두고 `--mode line`을 쓰세요. `off_ratio_steps`의 좌표는 원본 캔버스 기준입니다.
+
+Tile mode measures the outer alpha contour of one ground tile. Each edge moves two pixels per row, with two equally wide middle rows for even heights. Line mode expects a single two-pixel run per row moving left or right at a constant slope. A failed size or step check returns exit 1. The bounding box excludes its right and bottom endpoints.
+
+### 비트맵 글꼴 · Bitmap fonts
+
+```sh
+lnpx font export glyphs.png --cell 8x8 --chars 'AB가 ' --proportional -o ui.fnt
+lnpx font render ui.fnt --text '가 AB' -o label.png
+lnpx font render glyphs.png --cell 8x8 --chars 'AB가 ' --text 'AB' -o mono.png
+```
+
+글리프 시트는 투명 배경의 일정한 크기 칸으로 구성합니다. `--chars`에는 왼쪽에서 오른쪽, 위에서 아래 순서로 글자를 적습니다. 공백도 한 칸을 차지합니다. 내보내기는 글리프 사각형, 오프셋, 다음 글자까지의 이동량을 JSON과 .fnt에 기록합니다.
+
+Monospaced rendering preserves cell bearings and advances by the cell width. Proportional mode removes left padding and advances by ink width plus one pixel. A blank glyph advances by half the cell width, rounded down to at least one pixel. Line height and baseline default to the cell height. Keep the sheet at the relative path recorded in the descriptor. Rendering accepts multiline Unicode text, a sheet or a single-page unpacked RGBA text descriptor with no kerning pairs. [BMFont file format](https://www.angelcode.com/products/bmfont/doc/file_format.html)
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |

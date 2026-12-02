@@ -5,7 +5,7 @@
   {
    "name": "pixel_validate",
    "description": "Hard gates (size, colours, palette, transparency, seams, sprite consistency, photo SSIM) + fix list. Exit 1 on failure.",
-   "command": "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style]"
+   "command": "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style] [--cvd [MODE]] [--cvd-threshold DE]"
   },
   {
    "name": "pixel_quantize",
@@ -86,6 +86,36 @@
    "name": "pixel_bg",
    "description": "Remove a flat background (border flood fill), binarize alpha, or fill transparency.",
    "command": "lnpx bg remove|binarize|fill IMAGE [--color #hex] [--tolerance 10] -o OUT"
+  },
+  {
+   "name": "pixel_outline",
+   "description": "Draw a one-pixel solid or selective silhouette outline.",
+   "command": "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"
+  },
+  {
+   "name": "pixel_cvd",
+   "description": "Simulate colour vision and report low-separation palette pairs.",
+   "command": "lnpx cvd [IMAGE] [--palette P] [--mode protan|deutan|tritan] [--threshold DE] [-o OUT]"
+  },
+  {
+   "name": "pixel_normalmap",
+   "description": "Convert luminance or a height mask into a Sobel normal map.",
+   "command": "lnpx normalmap IMAGE [--height MAP | --mask MASK] [--strength N] [--smooth] -o OUT"
+  },
+  {
+   "name": "pixel_light",
+   "description": "Preview a sprite under palette-quantised directional lighting.",
+   "command": "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"
+  },
+  {
+   "name": "pixel_iso",
+   "description": "Check a diamond footprint or an isolated two-across, one-down line.",
+   "command": "lnpx iso IMAGE [--mode tile|line] [--footprint WxH]"
+  },
+  {
+   "name": "pixel_font",
+   "description": "Export bitmap glyph metrics to BMFont or render native-grid text.",
+   "command": "lnpx font export|render INPUT [--cell WxH --chars TEXT] [--proportional] [--text TEXT] [-o OUT]"
   },
   {
    "name": "pixel_route",
