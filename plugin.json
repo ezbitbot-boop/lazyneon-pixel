@@ -1,0 +1,13 @@
+{
+  "name": "lazyneon-pixel",
+  "displayName": "LazyNeon Pixel",
+  "version": "0.1.0",
+  "description": "Native-grid pixel art tools, sprite validation and asset-specific model routing.",
+  "author": { "name": "LazyNeon Pixel contributors" },
+  "license": "MIT",
+  "suggestedPrompts": [
+    "/pixel-check walk.png --kind sprite --size 32 --frames 4 --transparent require",
+    "/pixel-route 16×16 인벤토리 아이콘",
+    "/pixel-art Convert a landscape to a 64×48 tile using one shared palette."
+  ]
+}

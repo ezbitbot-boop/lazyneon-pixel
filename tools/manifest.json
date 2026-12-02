@@ -1,0 +1,96 @@
+{
+ "runner": "python3 <plugin>/bin/lnpx  (or: python3 -m lnpx from the plugin root)",
+ "output": "one JSON object on stdout; exit 0 ok, 1 validation failed, 2 usage/input error",
+ "tools": [
+  {
+   "name": "pixel_validate",
+   "description": "Hard gates (size, colours, palette, transparency, seams, sprite consistency, photo SSIM) + fix list. Exit 1 on failure.",
+   "command": "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style]"
+  },
+  {
+   "name": "pixel_quantize",
+   "description": "Reduce to N colours (k-means Oklab, median cut, octree) or snap to a palette, optional dithering.",
+   "command": "lnpx quantize IMAGE (--colors N | --palette P) [--method kmeans|mediancut|octree] [--dither none|bayer4|floyd-steinberg|...] -o OUT"
+  },
+  {
+   "name": "pixel_dither",
+   "description": "Dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
+   "command": "lnpx dither IMAGE --palette P --algo bayer4 [--strength 0.5] -o OUT"
+  },
+  {
+   "name": "pixel_palette",
+   "description": "Exchange, extract or apply a palette, generate and inspect hue-shifted ramps.",
+   "command": "lnpx palette list|show|extract|apply|ramp|lint [TARGET] [--palette P] [--steps N] [-o OUT]"
+  },
+  {
+   "name": "pixel_downscale",
+   "description": "Photo or fake pixel art -> true pixel grid with edge-preserving sampling (kcentroid/mode), optional palette.",
+   "command": "lnpx downscale IMAGE (--size WxH | --factor K | --auto) [--method kcentroid|mode|median|box|center] [--colors N | --palette P] -o OUT"
+  },
+  {
+   "name": "pixel_degrid",
+   "description": "Restore an estimated native grid with optional palette snapping.",
+   "command": "lnpx degrid IMAGE [--palette P] -o OUT"
+  },
+  {
+   "name": "pixel_contrast",
+   "description": "Check opaque sRGB colour pairs against a minimum ratio.",
+   "command": "lnpx contrast FG BG [--minimum 4.5]"
+  },
+  {
+   "name": "pixel_preview",
+   "description": "Render an animated preview or labelled contact sheet.",
+   "command": "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact -o OUT"
+  },
+  {
+   "name": "pixel_tools",
+   "description": "Enumerate available commands.",
+   "command": "lnpx tools"
+  },
+  {
+   "name": "pixel_grid",
+   "description": "Detect the pixel grid (cell size, offset, native size) of an upscaled or AI-generated image.",
+   "command": "lnpx grid IMAGE"
+  },
+  {
+   "name": "pixel_cleanup",
+   "description": "Find specks/orphans, L-shaped doubles, jaggies, near-duplicate colours; --fix repairs the safe ones.",
+   "command": "lnpx cleanup IMAGE [--fix -o OUT] [--merge-de 3]"
+  },
+  {
+   "name": "pixel_upscale",
+   "description": "Integer upscale for export: nearest, scale2x (EPX), scale3x, scale4x.",
+   "command": "lnpx upscale IMAGE --method nearest|scale2x|scale3x|scale4x [--scale K] -o OUT"
+  },
+  {
+   "name": "pixel_rotate",
+   "description": "Rotate without new colours (RotSprite-style 8x Scale2x sampling, or nearest).",
+   "command": "lnpx rotate IMAGE --angle DEG [--method rotsprite|nearest] -o OUT"
+  },
+  {
+   "name": "pixel_sheet",
+   "description": "Sprite sheets: split, join, align (fix bottom/centre drift), animated preview (GIF/APNG/WebP, labelled), filmstrip with onion skin.",
+   "command": "lnpx sheet split|join|align|preview|strip|export|validate INPUT... [--frame WxH] [--scale 4] [--fps 8] -o OUT"
+  },
+  {
+   "name": "pixel_contact",
+   "description": "Contact sheet of many images with readable labels and optional PASS/FAIL from a spec.",
+   "command": "lnpx contact IMAGES... -o OUT.png [--validate spec.json]"
+  },
+  {
+   "name": "pixel_tile",
+   "description": "Tiles: seam check (dE vs interior), 3x3 wrap preview, half offset for repainting seams.",
+   "command": "lnpx tile check|preview|offset|template IMAGE [--axes xy] [-o OUT]"
+  },
+  {
+   "name": "pixel_bg",
+   "description": "Remove a flat background (border flood fill), binarize alpha, or fill transparency.",
+   "command": "lnpx bg remove|binarize|fill IMAGE [--color #hex] [--tolerance 10] -o OUT"
+  },
+  {
+   "name": "pixel_route",
+   "description": "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
+   "command": "lnpx route TASK TEXT [--quality] [--paid fable|astra]"
+  }
+ ]
+}

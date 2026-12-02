@@ -1,0 +1,12 @@
+{
+ "name": "Nintendo Game Boy (bgb)",
+ "author": "bgb emulator default palette",
+ "source": "https://lospec.com/palette-list/nintendo-gameboy-bgb",
+ "license_note": "Emulator default palette; factual data. Credit bgb.",
+ "colors": [
+  "#081820",
+  "#346856",
+  "#88c070",
+  "#e0f8d0"
+ ]
+}

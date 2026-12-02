@@ -1,0 +1,82 @@
+# LazyNeon Pixel
+
+**한국어** · 네이티브 해상도의 픽셀 아트를 검사하고 고치는 로컬 플러그인입니다. 사진을 도트로 변환하거나, 확대된 그림의 실제 격자를 복원하거나, 스프라이트 시트와 미리보기를 만들 수 있습니다. `lnpx`는 파일을 처리하고 JSON을 반환합니다. 모델 선택은 조언만 제공합니다.
+
+**English** · An offline pixel-art plugin and CLI. Recover a native grid, reduce a photo onto a palette, check a walk cycle, or export a texture and frame metadata. Every processing command writes one JSON object to stdout.
+
+## 설치 · Setup
+
+Use Python 3.10 or newer. From the plugin root, create and activate a virtual environment, install Pillow, and put the launcher on your shell path. The same commands work for development. If Pillow is already installed for your interpreter, use `python3 -m venv --system-site-packages .venv` to reuse it offline.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export PATH="$PWD/bin:$PATH"
+lnpx --version
+lnpx tools
+python -m unittest discover -s test
+```
+
+플러그인 루트는 `plugin.json`이 있는 폴더입니다. 호스트에서 이 폴더를 로컬 플러그인으로 선택하면 사용할 명령은 `/pixel-art`, `/pixel-check`, `/pixel-route`입니다. 셸에서는 같은 작업을 `lnpx`로 실행할 수 있습니다. PATH를 설정하지 않은 경우 루트에서 `.venv/bin/python -m lnpx`를 사용하세요.
+
+The manifest, skills, commands and rules live together at the checkout root. To use the launcher from another directory, invoke it with the activated environment or pass its full path to that environment’s Python.
+
+## 바로 실행 · First run
+
+다음 예제는 외부 그림 없이 5색 램프를 생성하고, 4배로 확대한 뒤 원래 격자로 복원합니다. The output swatch is a five-pixel strip. The last command checks every pixel against the saved palette.
+
+```sh
+lnpx palette ramp '#997348' --steps 5 -o out/ramp.hex
+lnpx palette show out/ramp.hex -o out/native.png
+lnpx upscale out/native.png --scale 4 -o out/large.png
+lnpx downscale out/large.png --size 5x1 --method center -o out/restored.png
+lnpx validate out/restored.png --size 5x1 --palette out/ramp.hex --palette-exact
+```
+
+## 작업 예시 · Asset recipes
+
+| 작업 / Task | Command |
+| --- | --- |
+| 아이콘 색 수와 투명 배경 검사 / Icon contract | `lnpx validate item.png --kind icon --size 32x32 --colors 16 --transparent require --style` |
+| 사진을 48×32 도트로 / Photo conversion | `lnpx downscale source.png --size 48x32 --colors 16 -o pixel.png` |
+| 원본 사진과 비교 / Photo fidelity | `lnpx validate pixel.png --kind photo --input source.png --size 48x32 --colors 16` |
+| 가짜 도트의 격자 복원 / Restore a generated grid | `lnpx degrid draft.png --palette shared.hex -o native.png` |
+| 색상 고정 / Apply a palette | `lnpx palette apply item.png --palette shared.hex -o mapped.png` |
+| 색 수 줄이기 / Learn a palette | `lnpx quantize source.png --colors 12 --save-palette shared.hex -o reduced.png` |
+| 디더링 / Dithering | `lnpx dither pixel.png --palette gray-4 --algo floyd -o dithered.png` |
+| 선 결함 위치 / Inspect stroke defects | `lnpx cleanup native.png --overlay marks.png` |
+| 보정본 저장 / Repair a copy | `lnpx cleanup native.png --fix -o clean.png` |
+| EPX 확대 / Edge-aware upscale | `lnpx upscale native.png --method epx --scale 2 -o double.png` |
+| 타일 반복 검사 / Tile wrap | `lnpx tile check tile.png --axes xy` and `lnpx tile preview tile.png -o wrap.png` |
+| UI 문자 대비 / Text contrast | `lnpx contrast '#202030' '#fff1ce' --minimum 4.5` |
+
+걷기 시트의 예에서는 32×32 프레임 4개가 가로로 배열되어 있습니다. Split and join keep row-major order. Use a fixed frame size and select `--keep-empty` when blank cells carry timing information.
+
+```sh
+lnpx validate walk.png --kind sprite --size 32 --frames 4 --transparent require
+lnpx sheet split walk.png --frame 32 --keep-empty -o frames
+lnpx sheet join frames/*.png --cols 4 -o joined.png
+lnpx preview joined.png --frame 32 --format gif --fps 10 -o walk.gif
+lnpx preview joined.png --frame 32 --format apng --fps 10 -o walk.apng
+lnpx preview joined.png --frame 32 --format contact -o contact.png
+lnpx sheet export joined.png --frame 32 --format aseprite --tag walk --duration 100 -o walk.json
+lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o atlas.json
+lnpx sheet validate atlas.json
+```
+
+## 모델 선택 · Model routing
+
+| Asset | Route |
+| --- | --- |
+| 아이템·아이콘·초상화 / Items, icons, portraits | Neon alone |
+| 애니메이션·배경·타일·사진 변환 / Animation, backgrounds, tiles, photo conversion | Neon draft → Carbon edits or redraws and saves the final |
+| 장기 게임 키트 / Long game kit | Carbon alone |
+
+`lnpx route '걷기 애니메이션'` returns the route and benchmark context. Exclude Hydrogen and critique-only handoffs. Fable and Astra require an explicit request for that model. 품질 우선 옵션만으로 유료 모델을 선택하지 않습니다.
+
+## 검사 결과 · Results
+
+`0`은 성공, `1`은 검사 실패, `2`는 잘못된 인수 또는 입력 오류입니다. `validate`의 `failed`와 `fixes`에서 실패한 조건과 수정 방법을 확인하세요. 읽을 수 없는 대상 파일도 검사 실패로 보고합니다.
+
+Use exit 0 for success, 1 for a failed check, and 2 for usage or input errors. Help and version output are plain text. For thresholds, template ordering, atlas conventions and machine-readable command discovery, see the [CLI notes](docs/cli.md) and [tool manifest](tools/manifest.json). Code and palette credits are in [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,0 +1,27 @@
+LazyNeon Pixel
+
+The MIT licence in LICENSE covers project code and documentation. Each JSON
+file in lnpx/palettes preserves the palette credit, source and recorded
+licence note. Run "lnpx palette show NAME" to read the record offline.
+
+Palette                    Credit and recorded terms / source
+1bit, gray-4               Project palettes, CC0-1.0.
+gameboy                    Approximation of DMG display greens.
+                           https://en.wikipedia.org/wiki/Game_Boy
+gameboy-bgb                bgb emulator default colours.
+                           https://lospec.com/palette-list/nintendo-gameboy-bgb
+
+Artist palettes without a recorded licence (DawnBringer, Sweetie, ENDESGA,
+AAP, Resurrect and PICO-8) are not bundled. Load any palette you have the
+right to use from a .hex, .gpl, .pal, .txt, .json or .png file with
+--palette PATH. The two DMG palettes record hardware-derived and emulator
+values, respectively.
+
+Technical references for original implementations
+  OKLab colour transforms: https://bottosson.github.io/posts/oklab/
+  Scale2x/Scale3x neighbourhood rules: https://www.scale2x.it/algorithm
+  Aseprite palette file: https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md
+  Contrast ratio: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+  Validation metrics and thresholds: pixelart-bench scorer, reimplemented
+  with Python and Pillow. The routing evidence summarizes benchmark round 3.
+  Test images are generated in code. Fixture attribution is in test/fixtures.py.

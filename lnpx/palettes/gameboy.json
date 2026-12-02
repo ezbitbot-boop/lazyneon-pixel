@@ -1,0 +1,12 @@
+{
+ "name": "Game Boy (DMG green, 4)",
+ "author": "Nintendo Game Boy DMG screen approximation",
+ "source": "https://en.wikipedia.org/wiki/Game_Boy",
+ "license_note": "Hardware-derived approximation (the values used by pixelart-bench GB-4). Factual data.",
+ "colors": [
+  "#0f380f",
+  "#306230",
+  "#8bac0f",
+  "#9bbc0f"
+ ]
+}
