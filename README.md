@@ -65,6 +65,14 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 어니언 스킨 연락 시트 · Onion-skin contact sheet
+
+`lnpx preview walk.png --frame 32 --format contact --onion --cols 2 -o poses.png`
+
+각 칸에 이전 자세는 빨강, 다음 자세는 파랑으로 겹쳐 표시합니다. 첫 프레임과 마지막 프레임도 이어서 비교하며, 여러 줄로 배치하려면 `--cols`로 열 수를 지정하세요.
+
+Supply a sheet or equal-sized image files in playback order. Each cell shows the current pose over its neighbours at 35% opacity. Captions count the colours in the original pose. The grid uses a checker background by default; `--bg none` uses the white page beneath the ghosts.
+
 ### 체커 디더링 · Checker dithering
 
 `lnpx dither tile.png --palette gray-4 --algo checker -o textured.png`

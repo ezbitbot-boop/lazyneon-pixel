@@ -39,8 +39,8 @@
   },
   {
    "name": "pixel_preview",
-   "description": "Render an animated preview or labelled contact sheet.",
-   "command": "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact -o OUT"
+   "description": "Render an animation or a labelled contact grid with optional onion skins.",
+   "command": "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact [--onion] -o OUT"
   },
   {
    "name": "pixel_tools",

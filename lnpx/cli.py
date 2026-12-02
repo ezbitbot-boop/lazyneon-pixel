@@ -303,6 +303,8 @@ def cmd_preview(a):
     from . import sheet
     frames = _frames_from(a)
     kind = a.format or ("apng" if a.output and Path(a.output).suffix.lower() in (".png", ".apng") else "gif")
+    if a.onion and kind != "contact":
+        raise ValueError("--onion requires --format contact")
     source = Path(a.images[0])
     suffix = {"contact": ".png", "gif": ".gif", "apng": ".apng"}[kind]
     path = Path(a.output) if a.output else source.with_name(source.stem + "_preview" + suffix)
@@ -313,7 +315,7 @@ def cmd_preview(a):
         names = [Path(image).name for image in a.images]
         if len(names) != len(frames):
             names = [f"{source.stem} {i+1}/{len(frames)}" for i in range(len(frames))]
-        sheet.contact(names, path, a.cell, a.cols, a.bg, frames=frames)
+        sheet.contact(names, path, a.cell, a.cols, a.bg, frames=frames, onion_skin=a.onion)
     else:
         sheet.preview(frames, path, a.scale, a.fps, bg=a.bg, labels=not a.no_labels, name=a.name or source.stem)
     _emit({"output": str(path), "format": kind, "frames": len(frames)})
@@ -637,6 +639,7 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("images", nargs="+")
     pv.add_argument("-o", "--output")
     pv.add_argument("--format", choices=["gif", "apng", "contact"])
+    pv.add_argument("--onion", action="store_true", help="overlay adjacent poses in a contact sheet")
     pv.add_argument("--frame", help="cell WxH for a sheet")
     pv.add_argument("--frames", type=positive_int, help="frame count (single row if --frame omitted)")
     pv.add_argument("--fps", type=finite_number, default=8)

@@ -14,7 +14,7 @@ TOOLS = [
      "lnpx downscale IMAGE (--size WxH | --factor K | --auto) [--method kcentroid|mode|median|box|center] [--colors N | --palette P] -o OUT"),
     ("pixel_degrid", "Restore an estimated native grid with optional palette snapping.", "lnpx degrid IMAGE [--palette P] -o OUT"),
     ("pixel_contrast", "Check opaque sRGB colour pairs against a minimum ratio.", "lnpx contrast FG BG [--minimum 4.5]"),
-    ("pixel_preview", "Render an animated preview or labelled contact sheet.", "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact -o OUT"),
+    ("pixel_preview", "Render an animation or a labelled contact grid with optional onion skins.", "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact [--onion] -o OUT"),
     ("pixel_tools", "Enumerate available commands.", "lnpx tools"),
     ("pixel_grid", "Detect the pixel grid (cell size, offset, native size) of an upscaled or AI-generated image.",
      "lnpx grid IMAGE"),
