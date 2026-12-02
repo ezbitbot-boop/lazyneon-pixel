@@ -108,6 +108,11 @@
    "command": "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"
   },
   {
+   "name": "pixel_iso",
+   "description": "Check a diamond footprint or an isolated two-across, one-down line.",
+   "command": "lnpx iso IMAGE [--mode tile|line] [--footprint WxH]"
+  },
+  {
    "name": "pixel_route",
    "description": "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
    "command": "lnpx route TASK TEXT [--quality] [--paid fable|astra]"

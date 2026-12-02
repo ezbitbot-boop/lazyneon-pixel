@@ -97,6 +97,16 @@ The 3×3 Sobel operator samples alpha-weighted luma and clamps at canvas edges. 
 
 Diffuse intensity is max(0, N·L) for unit vectors. It scales linear RGB before nearest-palette matching in Oklab. The default palette contains the visible sprite colours plus black.
 
+### 아이소메트릭 검사 · Isometric checks
+
+`lnpx iso ground.png --footprint 32x16`
+
+`lnpx iso edge.png --mode line`
+
+투명 여백을 뺀 영역에서 마름모의 가로세로 비율과 양쪽 경계의 계단을 검사합니다. 선 하나를 검사할 때는 배경을 투명하게 두고 `--mode line`을 쓰세요. `off_ratio_steps`의 좌표는 원본 캔버스 기준입니다.
+
+Tile mode measures the outer alpha contour of one ground tile. Each edge moves two pixels per row, with two equally wide middle rows for even heights. Line mode expects a single two-pixel run per row moving left or right at a constant slope. A failed size or step check returns exit 1. The bounding box excludes its right and bottom endpoints.
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |

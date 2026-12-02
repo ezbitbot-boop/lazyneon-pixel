@@ -406,6 +406,12 @@ def cmd_light(a):
     _emit({"output": str(save(out, _out(a, "_lit"))), "size": list(out.size), "direction": a.direction})
     return 0
 
+def cmd_iso(a):
+    from .iso import check
+    result = check(open_rgba(a.image), a.mode, parse_size(a.footprint) if a.footprint else None)
+    _emit(result)
+    return 0 if result["pass"] else 1
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -681,6 +687,12 @@ def build_parser() -> argparse.ArgumentParser:
     lt.add_argument("--palette", help="output palette (default sprite colours plus black)")
     lt.add_argument("-o", "--output")
     lt.set_defaults(fn=cmd_light)
+
+    iso = sub.add_parser("iso", help="check 2:1 steps on a transparent diamond or isolated line")
+    iso.add_argument("image")
+    iso.add_argument("--mode", choices=["tile", "line"], default="tile")
+    iso.add_argument("--footprint", help="expected occupied width and height, excluding transparent padding")
+    iso.set_defaults(fn=cmd_iso)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")
