@@ -91,6 +91,16 @@ def cmd_dither(a):
 def cmd_palette(a):
     from . import palettes as P
     from .color import to_hex
+    if a.action == "swap":
+        if not a.target or not a.map:
+            raise ValueError("palette swap needs IMAGE and --map FILE")
+        source = Path(a.target)
+        out, changed = P.swap(open_rgba(source), P.read_swap_map(a.map))
+        path = save(out, a.output or source.with_name(source.stem + "_swap.png"))
+        _emit({"output": str(path), "size": list(out.size), "changed_pixels": changed})
+        return 0
+    if a.map:
+        raise ValueError("--map applies to palette swap")
     if a.action == "apply":
         from .quantize import remap
         if not a.palette or not a.target:
@@ -238,6 +248,15 @@ def _frames_from(a):
 
 def cmd_sheet(a):
     from . import sheet as S
+    if a.action == "timing":
+        from .atlas import timing
+        if len(a.images) != 1:
+            raise ValueError("sheet timing needs one Aseprite JSON file")
+        result = timing(a.images[0], a.min_ms, a.max_ms, a.tick_ms)
+        _emit(result)
+        return 0 if result["pass"] else 1
+    if any(value is not None for value in (a.min_ms, a.max_ms, a.tick_ms)):
+        raise ValueError("--min-ms, --max-ms and --tick-ms apply to sheet timing")
     if a.action in ("export", "validate"):
         from . import atlas
         if len(a.images) != 1:
@@ -293,6 +312,8 @@ def cmd_preview(a):
     from . import sheet
     frames = _frames_from(a)
     kind = a.format or ("apng" if a.output and Path(a.output).suffix.lower() in (".png", ".apng") else "gif")
+    if a.onion and kind != "contact":
+        raise ValueError("--onion requires --format contact")
     source = Path(a.images[0])
     suffix = {"contact": ".png", "gif": ".gif", "apng": ".apng"}[kind]
     path = Path(a.output) if a.output else source.with_name(source.stem + "_preview" + suffix)
@@ -303,7 +324,7 @@ def cmd_preview(a):
         names = [Path(image).name for image in a.images]
         if len(names) != len(frames):
             names = [f"{source.stem} {i+1}/{len(frames)}" for i in range(len(frames))]
-        sheet.contact(names, path, a.cell, a.cols, a.bg, frames=frames)
+        sheet.contact(names, path, a.cell, a.cols, a.bg, frames=frames, onion_skin=a.onion)
     else:
         sheet.preview(frames, path, a.scale, a.fps, bg=a.bg, labels=not a.no_labels, name=a.name or source.stem)
     _emit({"output": str(path), "format": kind, "frames": len(frames)})
@@ -520,18 +541,19 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--dither", default="none")
     q.set_defaults(fn=cmd_quantize)
 
-    d = sub.add_parser("dither", help="dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn, none")
+    d = sub.add_parser("dither", help="dither onto a palette: checker, bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn, none")
     quant_args(d)
-    d.add_argument("--dither", "--algo", dest="dither", default="bayer4")
+    d.add_argument("--dither", "--algo", dest="dither", default="bayer4", help="pattern or diffusion algorithm, e.g. checker")
     d.set_defaults(fn=cmd_dither)
 
     pl = sub.add_parser("palette", help="list/show bundled palettes, extract or convert palette files")
-    pl.add_argument("action", choices=["list", "show", "extract", "apply", "ramp", "lint"])
+    pl.add_argument("action", choices=["list", "show", "extract", "apply", "swap", "ramp", "lint"])
     pl.add_argument("target", nargs="?", default="")
     pl.add_argument("-o", "--output")
     pl.add_argument("--colors", type=positive_int)
     pl.add_argument("--method", default="kmeans", choices=["kmeans", "mediancut", "octree"])
     pl.add_argument("--palette", help="target palette for apply")
+    pl.add_argument("--map", help="JSON object mapping exact RGB colours for swap")
     pl.add_argument("--steps", type=positive_int, default=5)
     pl.add_argument("--hue-step", type=finite_number, default=20, help="degrees per ramp step")
     pl.set_defaults(fn=cmd_palette)
@@ -597,7 +619,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.set_defaults(fn=cmd_rotate)
 
     s = sub.add_parser("sheet", help="split / join / align / preview (GIF/APNG) / strip")
-    s.add_argument("action", choices=["split", "join", "align", "preview", "strip", "export", "validate"])
+    s.add_argument("action", choices=["split", "join", "align", "preview", "strip", "export", "validate", "timing"])
     s.add_argument("images", nargs="+")
     s.add_argument("-o", "--output")
     s.add_argument("--frame", help="frame WxH")
@@ -618,6 +640,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--format", choices=["aseprite", "texturepacker"], help="atlas metadata dialect")
     s.add_argument("--layout", choices=["hash", "array"], default="hash")
     s.add_argument("--duration", type=positive_int, default=100, help="Aseprite frame duration in ms")
+    s.add_argument("--min-ms", type=positive_int, help="minimum allowed duration for sheet timing")
+    s.add_argument("--max-ms", type=positive_int, help="maximum allowed duration for sheet timing")
+    s.add_argument("--tick-ms", type=positive_int, help="require whole multiples of this playback tick")
     s.add_argument("--tag", help="Aseprite animation name for this sequence")
     s.add_argument("--texture", help="override meta.image when validating metadata")
     s.set_defaults(fn=cmd_sheet)
@@ -626,6 +651,7 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("images", nargs="+")
     pv.add_argument("-o", "--output")
     pv.add_argument("--format", choices=["gif", "apng", "contact"])
+    pv.add_argument("--onion", action="store_true", help="overlay adjacent poses in a contact sheet")
     pv.add_argument("--frame", help="cell WxH for a sheet")
     pv.add_argument("--frames", type=positive_int, help="frame count (single row if --frame omitted)")
     pv.add_argument("--fps", type=finite_number, default=8)

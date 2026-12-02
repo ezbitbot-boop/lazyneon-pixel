@@ -65,6 +65,38 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 프레임 타이밍 검사 · Frame timing lint
+
+`lnpx sheet timing walk.json --tick-ms 50 --min-ms 50 --max-ms 250`
+
+Aseprite JSON의 프레임별 시작 시각, 지속 시간, 전체 재생 시간을 밀리초로 표시합니다. 예를 들어 150ms 홀드는 50ms 틱 세 번에 해당합니다. 허용 범위나 틱 배수를 벗어나면 해당 프레임에 사유를 기록하고 종료 코드 1을 반환합니다.
+
+Reads hash or array frames in file order. The report covers one forward pass through the records. Durations must be positive whole milliseconds. Bounds are inclusive and optional. Use `--tick-ms` to see the number of ticks in each hold. A missing or invalid duration makes subsequent start times and the total unknown (`null`). The texture is optional for this metadata check.
+
+### 어니언 스킨 연락 시트 · Onion-skin contact sheet
+
+`lnpx preview walk.png --frame 32 --format contact --onion --cols 2 -o poses.png`
+
+각 칸에 이전 자세는 빨강, 다음 자세는 파랑으로 겹쳐 표시합니다. 첫 프레임과 마지막 프레임도 이어서 비교하며, 여러 줄로 배치하려면 `--cols`로 열 수를 지정하세요.
+
+Supply a sheet or equal-sized image files in playback order. Each cell shows the current pose over its neighbours at 35% opacity. Captions count the colours in the original pose. The grid uses a checker background by default; `--bg none` uses the white page beneath the ghosts.
+
+### 체커 디더링 · Checker dithering
+
+`lnpx dither tile.png --palette gray-4 --algo checker -o textured.png`
+
+중간색을 두 팔레트 색의 1픽셀 체커 무늬로 표현합니다. 원래 팔레트에 있는 색은 단색으로 유지합니다. `lnpx quantize`에서도 `--dither checker`를 쓸 수 있습니다.
+
+Checker mode tries a 50/50 mix of the nearest swatch and a second palette colour in the selected colour space. At full strength it uses the pair when its midpoint is closer than the nearest solid swatch. Lower `--strength` from 1 toward 0 to restrict the pattern to closer midpoint matches. Zero uses solid colours throughout.
+
+### 팔레트 색 교체 · Palette swap
+
+`lnpx palette swap item.png --map recolour.json -o variant.png`
+
+`recolour.json`에 원래 색과 바꿀 색을 `{"#193050":"#905020","#905020":"#193050"}`처럼 적습니다. 원본 색을 기준으로 한 번씩 교체하므로 두 색을 맞바꿀 수 있습니다.
+
+Each key and value is a three- or six-digit RGB hex colour. The command replaces exact matches on visible pixels in one pass and preserves alpha, unmapped colours and fully transparent pixels. The JSON result includes the number of pixels whose colour changed.
+
 ### 외곽선 · Outline
 
 `lnpx outline sprite.png --selout --palette ramp.hex --diagonal -o edge.png`

@@ -183,18 +183,24 @@ def strip_preview(frames: list[Image.Image], scale: int = 4, bg="checker", label
 
 
 def contact(paths: list, out_path, cell: int = 192, cols: int = 4, bg="checker", info: dict | None = None,
-            label_size: int = 18, frames=None) -> Path:
+            label_size: int = 18, frames=None, onion_skin: bool = False) -> Path:
     """Grid of images, each nearest-scaled by the largest integer that fits `cell`, with name, size,
     colour count and an optional status line (info[path] -> str)."""
+    if onion_skin:
+        if not frames or len({f.size for f in frames}) != 1:
+            raise ValueError("onion contact frames must have equal dimensions")
+        if bg == "none":
+            bg = "#fff"  # Flatten translucent ghosts onto the white contact sheet.
     items = []
     for i, pth in enumerate(paths):
         im = frames[i] if frames is not None else open_rgba(pth)
+        view = onion(frames, i) if onion_skin else im
         k = max(1, min(cell // max(1, im.width), cell // max(1, im.height)))
         if im.width > cell or im.height > cell:
             s = min(cell / im.width, cell / im.height)
-            shown, k_txt = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.NEAREST), f"/{1 / s:.1f}"
+            shown, k_txt = view.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.NEAREST), f"/{1 / s:.1f}"
         else:
-            shown, k_txt = upscale(im, k), f"x{k}"
+            shown, k_txt = upscale(view, k), f"x{k}"
         big = on_background(shown, bg, cell=max(4, k * 2))
         caption = str(pth) if frames is not None else Path(pth).name
         lines = [caption, f"{im.width}x{im.height} {k_txt}  {len(opaque_colors(im))} colours"]

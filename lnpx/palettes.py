@@ -6,7 +6,7 @@ import re
 from importlib import resources
 from pathlib import Path
 
-from .img import flat_data
+from .img import flat_data, from_pixels, pixels
 
 from PIL import Image, ImageDraw
 
@@ -114,6 +114,39 @@ def load(spec: str) -> list[RGB]:
     if "," in spec or _HEX_RE.match(spec.strip()):
         return _dedupe(parse_hex(c) for c in spec.split(",") if c.strip())
     raise ValueError(f"unknown palette {spec!r}: not a file, bundled name ({', '.join(bundled())}) or hex list")
+
+
+def read_swap_map(path) -> dict[RGB, RGB]:
+    def colour(value):
+        if not isinstance(value, str) or not re.fullmatch(r"#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", value):
+            raise ValueError("swap colours must be 3- or 6-digit RGB hex strings")
+        return parse_hex(value)
+
+    def pairs_to_map(pairs):
+        mapping = {}
+        for source, target in pairs:
+            rgb = colour(source)
+            if rgb in mapping:
+                raise ValueError(f"repeated swap source {source}")
+            mapping[rgb] = colour(target)
+        return mapping
+
+    mapping = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=pairs_to_map)
+    if not isinstance(mapping, dict) or not mapping:
+        raise ValueError("swap map needs a nonempty JSON object")
+    return mapping
+
+
+def swap(im: Image.Image, mapping: dict[RGB, RGB]) -> tuple[Image.Image, int]:
+    data = pixels(im)
+    changed = 0
+    for i, pixel in enumerate(data):
+        rgb, alpha = pixel[:3], pixel[3]
+        replacement = mapping.get(rgb, rgb)
+        if alpha and replacement != rgb:
+            data[i] = (*replacement, alpha)
+            changed += 1
+    return from_pixels(im.width, im.height, data), changed
 
 
 def write_file(cols: list[RGB], path, name: str = "lnpx palette") -> Path:

@@ -14,13 +14,13 @@
   },
   {
    "name": "pixel_dither",
-   "description": "Dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
+   "description": "Dither onto a palette: checker, bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
    "command": "lnpx dither IMAGE --palette P --algo bayer4 [--strength 0.5] -o OUT"
   },
   {
    "name": "pixel_palette",
-   "description": "Exchange, extract or apply a palette, generate and inspect hue-shifted ramps.",
-   "command": "lnpx palette list|show|extract|apply|ramp|lint [TARGET] [--palette P] [--steps N] [-o OUT]"
+   "description": "Exchange, extract or apply a palette, swap exact colours, generate and inspect hue-shifted ramps.",
+   "command": "lnpx palette list|show|extract|apply|swap|ramp|lint [TARGET] [--palette P] [--map recolour.json] [--steps N] [-o OUT]"
   },
   {
    "name": "pixel_downscale",
@@ -39,8 +39,8 @@
   },
   {
    "name": "pixel_preview",
-   "description": "Render an animated preview or labelled contact sheet.",
-   "command": "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact -o OUT"
+   "description": "Render an animation or a labelled contact grid with optional onion skins.",
+   "command": "lnpx preview IMAGE... [--frame WxH] --format gif|apng|contact [--onion] -o OUT"
   },
   {
    "name": "pixel_tools",
@@ -70,7 +70,7 @@
   {
    "name": "pixel_sheet",
    "description": "Sprite sheets: split, join, align (fix bottom/centre drift), animated preview (GIF/APNG/WebP, labelled), filmstrip with onion skin.",
-   "command": "lnpx sheet split|join|align|preview|strip|export|validate INPUT... [--frame WxH] [--scale 4] [--fps 8] -o OUT"
+   "command": "lnpx sheet split|join|align|preview|strip|export|validate|timing INPUT... [--frame WxH] [--scale 4] [--fps 8] [--min-ms N] [--max-ms N] [--tick-ms N] [-o OUT]"
   },
   {
    "name": "pixel_contact",

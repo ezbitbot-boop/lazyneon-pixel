@@ -90,6 +90,48 @@ def _unique_keys(pairs):
     return obj
 
 
+def _records(frames):
+    if isinstance(frames, dict):
+        return list(frames.items())
+    if isinstance(frames, list) and all(isinstance(r, dict) for r in frames):
+        return [(r.get("filename"), r) for r in frames]
+    raise ValueError("frames must be a hash or array of frame records")
+
+
+def timing(path, min_ms=None, max_ms=None, tick_ms=None):
+    if min_ms is not None and max_ms is not None and min_ms > max_ms:
+        raise ValueError("--min-ms must not exceed --max-ms")
+    doc = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+    if not isinstance(doc, dict) or not doc.get("frames"):
+        raise ValueError("expected an atlas with frames")
+    elapsed = 0
+    frames = []
+    for index, (name, record) in enumerate(_records(doc["frames"])):
+        if not isinstance(record, dict):
+            raise ValueError(f"frame {index} must be an object")
+        duration = record.get("duration")
+        issues = []
+        start, ticks = elapsed, None
+        if type(duration) is not int or duration <= 0:
+            issues.append("invalid_duration")
+            duration = elapsed = None
+        else:
+            if min_ms is not None and duration < min_ms:
+                issues.append("below_min")
+            if max_ms is not None and duration > max_ms:
+                issues.append("above_max")
+            if tick_ms is not None:
+                if duration % tick_ms:
+                    issues.append("off_tick")
+                else:
+                    ticks = duration // tick_ms
+            if elapsed is not None:
+                elapsed += duration
+        frames.append({"index": index, "name": name, "start_ms": start, "duration_ms": duration,
+                       "ticks": ticks, "issues": issues})
+    return {"pass": all(not f["issues"] for f in frames), "total_ms": elapsed, "frames": frames}
+
+
 def validate(path, image=None, dialect=None, frame=None, margin=0, spacing=0, expected_count=None):
     path = Path(path)
     errors, boxes = [], {}
@@ -102,12 +144,7 @@ def validate(path, image=None, dialect=None, frame=None, margin=0, spacing=0, ex
             im.load()
             if im.size != texture:
                 errors.append("meta.size differs from texture")
-        if isinstance(frames, dict):
-            records = list(frames.items())
-        elif isinstance(frames, list):
-            records = [(r.get("filename"), r) for r in frames]
-        else:
-            raise ValueError("frames must be a hash or array")
+        records = _records(frames)
         count = len(records)
         if expected_count is not None and count != expected_count:
             errors.append(f"expected {expected_count} frames, found {count}")
