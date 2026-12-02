@@ -248,6 +248,15 @@ def _frames_from(a):
 
 def cmd_sheet(a):
     from . import sheet as S
+    if a.action == "timing":
+        from .atlas import timing
+        if len(a.images) != 1:
+            raise ValueError("sheet timing needs one Aseprite JSON file")
+        result = timing(a.images[0], a.min_ms, a.max_ms, a.tick_ms)
+        _emit(result)
+        return 0 if result["pass"] else 1
+    if any(value is not None for value in (a.min_ms, a.max_ms, a.tick_ms)):
+        raise ValueError("--min-ms, --max-ms and --tick-ms apply to sheet timing")
     if a.action in ("export", "validate"):
         from . import atlas
         if len(a.images) != 1:
@@ -610,7 +619,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.set_defaults(fn=cmd_rotate)
 
     s = sub.add_parser("sheet", help="split / join / align / preview (GIF/APNG) / strip")
-    s.add_argument("action", choices=["split", "join", "align", "preview", "strip", "export", "validate"])
+    s.add_argument("action", choices=["split", "join", "align", "preview", "strip", "export", "validate", "timing"])
     s.add_argument("images", nargs="+")
     s.add_argument("-o", "--output")
     s.add_argument("--frame", help="frame WxH")
@@ -631,6 +640,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--format", choices=["aseprite", "texturepacker"], help="atlas metadata dialect")
     s.add_argument("--layout", choices=["hash", "array"], default="hash")
     s.add_argument("--duration", type=positive_int, default=100, help="Aseprite frame duration in ms")
+    s.add_argument("--min-ms", type=positive_int, help="minimum allowed duration for sheet timing")
+    s.add_argument("--max-ms", type=positive_int, help="maximum allowed duration for sheet timing")
+    s.add_argument("--tick-ms", type=positive_int, help="require whole multiples of this playback tick")
     s.add_argument("--tag", help="Aseprite animation name for this sequence")
     s.add_argument("--texture", help="override meta.image when validating metadata")
     s.set_defaults(fn=cmd_sheet)

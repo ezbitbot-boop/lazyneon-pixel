@@ -70,7 +70,7 @@
   {
    "name": "pixel_sheet",
    "description": "Sprite sheets: split, join, align (fix bottom/centre drift), animated preview (GIF/APNG/WebP, labelled), filmstrip with onion skin.",
-   "command": "lnpx sheet split|join|align|preview|strip|export|validate INPUT... [--frame WxH] [--scale 4] [--fps 8] -o OUT"
+   "command": "lnpx sheet split|join|align|preview|strip|export|validate|timing INPUT... [--frame WxH] [--scale 4] [--fps 8] [--min-ms N] [--max-ms N] [--tick-ms N] [-o OUT]"
   },
   {
    "name": "pixel_contact",

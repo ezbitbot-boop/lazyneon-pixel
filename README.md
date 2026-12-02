@@ -65,6 +65,14 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 프레임 타이밍 검사 · Frame timing lint
+
+`lnpx sheet timing walk.json --tick-ms 50 --min-ms 50 --max-ms 250`
+
+Aseprite JSON의 프레임별 시작 시각, 지속 시간, 전체 재생 시간을 밀리초로 표시합니다. 예를 들어 150ms 홀드는 50ms 틱 세 번에 해당합니다. 허용 범위나 틱 배수를 벗어나면 해당 프레임에 사유를 기록하고 종료 코드 1을 반환합니다.
+
+Reads hash or array frames in file order. The report covers one forward pass through the records. Durations must be positive whole milliseconds. Bounds are inclusive and optional. Use `--tick-ms` to see the number of ticks in each hold. A missing or invalid duration makes subsequent start times and the total unknown (`null`). The texture is optional for this metadata check.
+
 ### 어니언 스킨 연락 시트 · Onion-skin contact sheet
 
 `lnpx preview walk.png --frame 32 --format contact --onion --cols 2 -o poses.png`

@@ -25,7 +25,7 @@ TOOLS = [
     ("pixel_rotate", "Rotate without new colours (RotSprite-style 8x Scale2x sampling, or nearest).",
      "lnpx rotate IMAGE --angle DEG [--method rotsprite|nearest] -o OUT"),
     ("pixel_sheet", "Sprite sheets: split, join, align (fix bottom/centre drift), animated preview (GIF/APNG/WebP, labelled), filmstrip with onion skin.",
-     "lnpx sheet split|join|align|preview|strip|export|validate INPUT... [--frame WxH] [--scale 4] [--fps 8] -o OUT"),
+     "lnpx sheet split|join|align|preview|strip|export|validate|timing INPUT... [--frame WxH] [--scale 4] [--fps 8] [--min-ms N] [--max-ms N] [--tick-ms N] [-o OUT]"),
     ("pixel_contact", "Contact sheet of many images with readable labels and optional PASS/FAIL from a spec.",
      "lnpx contact IMAGES... -o OUT.png [--validate spec.json]"),
     ("pixel_tile", "Tiles: seam check (dE vs interior), 3x3 wrap preview, half offset for repainting seams.",
