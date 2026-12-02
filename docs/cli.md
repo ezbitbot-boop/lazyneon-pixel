@@ -22,7 +22,7 @@ A validation spec is a JSON object. CLI flags override its fields. This example 
 
 `palette list` enumerates bundled records. `show` converts palettes and `extract` reads image colours. Supported exchange files include HEX, GPL, JASC PAL, paint.net TXT, JSON, PNG swatches and Aseprite ASE/ASEPRITE. Aseprite import reads first-frame palette entries, ignores fully transparent entries and skips cels. Export writes a one-row RGBA swatch sprite. `palette ramp '#997348' --steps 5 --hue-step 20` makes a shadow-to-light OKLCH ramp. Use a negative angle to reverse the hue direction. `palette lint` reports lightness steps, hue movement and the peak chroma index.
 
-`dither --algo` accepts none, bayer (4×4), bayer2/4/8, floyd (Floyd–Steinberg), atkinson, sierra-lite and jjn. The default for quantization is no dither. `bg remove` uses a border flood fill, `bg binarize` thresholds alpha, and `bg fill` puts the binary sprite on a solid colour.
+`dither --algo` accepts none, checker (50/50), bayer (4×4), bayer2/4/8, floyd (Floyd–Steinberg), atkinson, sierra-lite and jjn. The default for quantization is no dither. `bg remove` uses a border flood fill, `bg binarize` thresholds alpha, and `bg fill` puts the binary sprite on a solid colour.
 
 ## Frames and tiles
 

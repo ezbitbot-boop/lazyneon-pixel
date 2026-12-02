@@ -14,7 +14,7 @@
   },
   {
    "name": "pixel_dither",
-   "description": "Dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
+   "description": "Dither onto a palette: checker, bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
    "command": "lnpx dither IMAGE --palette P --algo bayer4 [--strength 0.5] -o OUT"
   },
   {

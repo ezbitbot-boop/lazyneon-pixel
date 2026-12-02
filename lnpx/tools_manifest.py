@@ -6,7 +6,7 @@ TOOLS = [
      "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style] [--cvd [MODE]] [--cvd-threshold DE]"),
     ("pixel_quantize", "Reduce to N colours (k-means Oklab, median cut, octree) or snap to a palette, optional dithering.",
      "lnpx quantize IMAGE (--colors N | --palette P) [--method kmeans|mediancut|octree] [--dither none|bayer4|floyd-steinberg|...] -o OUT"),
-    ("pixel_dither", "Dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
+    ("pixel_dither", "Dither onto a palette: checker, bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn.",
      "lnpx dither IMAGE --palette P --algo bayer4 [--strength 0.5] -o OUT"),
     ("pixel_palette", "Exchange, extract or apply a palette, swap exact colours, generate and inspect hue-shifted ramps.",
      "lnpx palette list|show|extract|apply|swap|ramp|lint [TARGET] [--palette P] [--map recolour.json] [--steps N] [-o OUT]"),

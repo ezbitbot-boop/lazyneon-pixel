@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 from PIL import Image
 
-from .color import RGB, Matcher
+from .color import RGB, Matcher, coords
 from .img import from_pixels, pixels
 
 # Error-diffusion kernels: (dx, dy, weight) with a common divisor.
@@ -17,7 +18,7 @@ KERNELS = {
              (-2, 2, 1), (-1, 2, 3), (0, 2, 5), (1, 2, 3), (2, 2, 1)], 48),
 }
 ALIASES = {"fs": "floyd-steinberg", "floyd": "floyd-steinberg", "bayer": "bayer4", "ordered": "bayer4"}
-METHODS = ("none", "bayer2", "bayer4", "bayer8", *KERNELS)
+METHODS = ("none", "checker", "bayer2", "bayer4", "bayer8", *KERNELS)
 
 
 def bayer(n: int) -> list[list[float]]:
@@ -38,12 +39,44 @@ def palette_spread(palette: list[RGB]) -> float:
     return sum(ds) / len(ds)
 
 
+def _checker(im, matcher, strength, threshold):
+    if not 0 <= strength <= 1:
+        raise ValueError("checker strength must be between 0 and 1")
+    points = [coords(rgb, matcher.space) for rgb in matcher.palette]
+
+    @lru_cache(maxsize=65536)
+    def pair(rgb):
+        first = matcher.index(rgb)
+        target = coords(rgb, matcher.space)
+        best = math.dist(target, points[first]) * strength
+        second = first
+        if best > 0:
+            for index, point in enumerate(points):
+                midpoint = tuple((a + b) / 2 for a, b in zip(points[first], point))
+                distance = math.dist(target, midpoint)
+                if distance < best:
+                    second, best = index, distance
+        # Fix phase by palette order even when the nearest swatch changes.
+        return matcher.palette[min(first, second)], matcher.palette[max(first, second)]
+
+    data = pixels(im)
+    for i, pixel in enumerate(data):
+        if pixel[3] >= threshold:
+            y, x = divmod(i, im.width)
+            data[i] = (*pair(pixel[:3])[(x + y) % 2], 255)
+        else:
+            data[i] = (0, 0, 0, 0)
+    return from_pixels(im.width, im.height, data)
+
+
 def apply(im: Image.Image, palette: list[RGB], method: str = "none", strength: float = 1.0,
           space: str = "oklab", threshold: int = 128, serpentine: bool = True) -> Image.Image:
     method = ALIASES.get(method, method)
     if method not in METHODS:
         raise ValueError(f"unknown dither {method!r} (choose {', '.join(METHODS)})")
     m = Matcher(palette, space)
+    if method == "checker":
+        return _checker(im, m, strength, threshold)
     w, h = im.size
     src = pixels(im)
     vis = [p[3] >= threshold for p in src]

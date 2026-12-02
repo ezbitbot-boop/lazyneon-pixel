@@ -530,9 +530,9 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--dither", default="none")
     q.set_defaults(fn=cmd_quantize)
 
-    d = sub.add_parser("dither", help="dither onto a palette: bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn, none")
+    d = sub.add_parser("dither", help="dither onto a palette: checker, bayer2/4/8, floyd-steinberg, atkinson, sierra-lite, jjn, none")
     quant_args(d)
-    d.add_argument("--dither", "--algo", dest="dither", default="bayer4")
+    d.add_argument("--dither", "--algo", dest="dither", default="bayer4", help="pattern or diffusion algorithm, e.g. checker")
     d.set_defaults(fn=cmd_dither)
 
     pl = sub.add_parser("palette", help="list/show bundled palettes, extract or convert palette files")

@@ -65,6 +65,14 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 체커 디더링 · Checker dithering
+
+`lnpx dither tile.png --palette gray-4 --algo checker -o textured.png`
+
+중간색을 두 팔레트 색의 1픽셀 체커 무늬로 표현합니다. 원래 팔레트에 있는 색은 단색으로 유지합니다. `lnpx quantize`에서도 `--dither checker`를 쓸 수 있습니다.
+
+Checker mode tries a 50/50 mix of the nearest swatch and a second palette colour in the selected colour space. At full strength it uses the pair when its midpoint is closer than the nearest solid swatch. Lower `--strength` from 1 toward 0 to restrict the pattern to closer midpoint matches. Zero uses solid colours throughout.
+
 ### 팔레트 색 교체 · Palette swap
 
 `lnpx palette swap item.png --map recolour.json -o variant.png`
