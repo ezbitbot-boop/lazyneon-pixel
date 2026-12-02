@@ -83,6 +83,20 @@ Any nonzero alpha marks the silhouette. The outer stroke is clipped to the canva
 
 Simulation applies the full-severity matrix in linear sRGB, clips to the display gamut, and measures CIE76 on the resulting 8-bit colours. The default threshold is 5. A collision returns exit 1 and still writes the requested preview. Both commands check the supplied palette or, by default, all distinct visible image colours. [Machado, Oliveira & Fernandes (2009)](https://doi.org/10.1109/TVCG.2009.113)
 
+### 노멀맵과 조명 · Normals and lighting
+
+`lnpx normalmap sprite.png --height height.png --strength 4 -o normals.png`
+
+기본 높이 입력은 원본 명도입니다. 같은 크기의 높이 이미지나 `--mask`를 지정할 수 있습니다. 마스크에 투명도가 있으면 알파값을, 모두 불투명하면 명도를 사용합니다.
+
+The 3×3 Sobel operator samples alpha-weighted luma and clamps at canvas edges. The normal axes point right, up and toward the viewer. A flat surface encodes as RGB (128, 128, 255). The default snaps azimuth to 45° and tilt to 22.5° increments. Use `--smooth` for continuous slopes. Sprite alpha is preserved.
+
+`lnpx light sprite.png --normal normals.png --direction -1 1 1 --palette ramp.hex -o lit.png`
+
+벡터는 표면에서 광원을 향합니다. 예제는 왼쪽 위 앞쪽에서 비춥니다. 계산한 색을 지정한 팔레트에 맞추며 원본 알파를 유지합니다.
+
+Diffuse intensity is max(0, N·L) for unit vectors. It scales linear RGB before nearest-palette matching in Oklab. The default palette contains the visible sprite colours plus black.
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |

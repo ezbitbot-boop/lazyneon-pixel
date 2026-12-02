@@ -392,6 +392,20 @@ def cmd_cvd(a):
     _emit(result)
     return 0 if result["pass"] else 1
 
+def cmd_normalmap(a):
+    from .lighting import normalmap
+    im = open_rgba(a.image)
+    source = open_rgba(a.height or a.mask) if a.height or a.mask else im
+    out = normalmap(im, source, bool(a.mask), a.strength, a.smooth)
+    _emit({"output": str(save(out, _out(a, "_normal"))), "size": list(out.size), "quantized": not a.smooth})
+    return 0
+
+def cmd_light(a):
+    from .lighting import light
+    out = light(open_rgba(a.image), open_rgba(a.normal), a.direction, _palette(a.palette))
+    _emit({"output": str(save(out, _out(a, "_lit"))), "size": list(out.size), "direction": a.direction})
+    return 0
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -648,6 +662,25 @@ def build_parser() -> argparse.ArgumentParser:
     cv.add_argument("--threshold", type=finite_number, default=5.0)
     cv.add_argument("-o", "--output", help="save the simulated image")
     cv.set_defaults(fn=cmd_cvd)
+
+    nm = sub.add_parser("normalmap", help="generate a Sobel normal map from a height source")
+    nm.add_argument("image")
+    nm.add_argument("-o", "--output")
+    height = nm.add_mutually_exclusive_group()
+    height.add_argument("--height", help="use this same-size image's luma as height")
+    height.add_argument("--mask", help="height from mask alpha, or grey values for opaque masks")
+    nm.add_argument("--strength", type=finite_number, default=4, help="slope multiplier (default 4)")
+    nm.add_argument("--smooth", action="store_true", help="keep continuous normals instead of snapping directions")
+    nm.set_defaults(fn=cmd_normalmap)
+
+    lt = sub.add_parser("light", help="preview directional light on a sprite using a normal map")
+    lt.add_argument("image")
+    lt.add_argument("--normal", required=True, help="matching RGB(A) normal map")
+    lt.add_argument("--direction", type=finite_number, nargs=3, metavar=("X", "Y", "Z"), default=(-1, 1, 1),
+                    help="vector toward the light; axes are right, up, toward viewer")
+    lt.add_argument("--palette", help="output palette (default sprite colours plus black)")
+    lt.add_argument("-o", "--output")
+    lt.set_defaults(fn=cmd_light)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")

@@ -36,6 +36,10 @@ TOOLS = [
      "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"),
     ("pixel_cvd", "Simulate colour vision and report low-separation palette pairs.",
      "lnpx cvd [IMAGE] [--palette P] [--mode protan|deutan|tritan] [--threshold DE] [-o OUT]"),
+    ("pixel_normalmap", "Convert luminance or a height mask into a Sobel normal map.",
+     "lnpx normalmap IMAGE [--height MAP | --mask MASK] [--strength N] [--smooth] -o OUT"),
+    ("pixel_light", "Preview a sprite under palette-quantised directional lighting.",
+     "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"),
     ("pixel_route", "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
      "lnpx route TASK TEXT [--quality] [--paid fable|astra]"),
 ]

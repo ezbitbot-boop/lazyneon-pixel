@@ -98,6 +98,16 @@
    "command": "lnpx cvd [IMAGE] [--palette P] [--mode protan|deutan|tritan] [--threshold DE] [-o OUT]"
   },
   {
+   "name": "pixel_normalmap",
+   "description": "Convert luminance or a height mask into a Sobel normal map.",
+   "command": "lnpx normalmap IMAGE [--height MAP | --mask MASK] [--strength N] [--smooth] -o OUT"
+  },
+  {
+   "name": "pixel_light",
+   "description": "Preview a sprite under palette-quantised directional lighting.",
+   "command": "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"
+  },
+  {
    "name": "pixel_route",
    "description": "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
    "command": "lnpx route TASK TEXT [--quality] [--paid fable|astra]"
