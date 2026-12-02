@@ -73,6 +73,16 @@ lnpx sheet validate atlas.json
 
 Any nonzero alpha marks the silhouette. The outer stroke is clipped to the canvas. Inner strokes retain the original alpha. Use `--color '#243040'` for a solid stroke or `--selout` for the shadow end of the adjacent fill's five-step ramp. With a palette, selout chooses the darker swatch nearest that shadow, keeping the fill colour if none is darker. At a junction, cardinal neighbours take priority.
 
+### 색각 시뮬레이션 · Colour vision
+
+`lnpx cvd ui.png --mode deutan --threshold 5 -o preview.png`
+
+`lnpx validate ui.png --cvd --cvd-threshold 5`
+
+제1형(protan), 제2형(deutan), 제3형(tritan)을 지원합니다. 변환 후 CIE76 ΔE가 기준보다 작은 원본 색 쌍을 JSON으로 반환합니다. 이미지 없이 `--palette`만 검사할 수도 있습니다. `validate --cvd`는 세 유형을 모두 검사하며, 하나만 검사하려면 유형 이름을 붙이세요.
+
+Simulation applies the full-severity matrix in linear sRGB, clips to the display gamut, and measures CIE76 on the resulting 8-bit colours. The default threshold is 5. A collision returns exit 1 and still writes the requested preview. Both commands check the supplied palette or, by default, all distinct visible image colours. [Machado, Oliveira & Fernandes (2009)](https://doi.org/10.1109/TVCG.2009.113)
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |

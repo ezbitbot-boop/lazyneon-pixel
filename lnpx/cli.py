@@ -35,7 +35,7 @@ def cmd_validate(a):
     from .validate import Spec, validate
     from .color import to_hex
     spec = Spec.from_json(a.spec) if a.spec else Spec()
-    for k in ("kind", "frames", "cols", "colors", "min_colors", "transparent", "seamless", "anim", "input", "ssim_min"):
+    for k in ("kind", "frames", "cols", "colors", "min_colors", "transparent", "seamless", "anim", "input", "ssim_min", "cvd", "cvd_threshold"):
         v = getattr(a, k)
         if v is not None:
             setattr(spec, k, v)
@@ -379,6 +379,19 @@ def cmd_outline(a):
     _emit({"output": str(save(out, _out(a, "_outline"))), "size": list(out.size)})
     return 0
 
+def cmd_cvd(a):
+    from . import cvd
+    from .img import visible_colors
+    im = open_rgba(a.image) if a.image else None
+    if im is None and (not a.palette or a.output):
+        raise ValueError("give an image or a palette; a preview needs an image")
+    colors = _palette(a.palette) if a.palette else visible_colors(im)
+    result = cvd.report(colors, a.mode, a.threshold)
+    if a.output:
+        result["output"] = str(save(cvd.preview(im, a.mode), a.output))
+    _emit(result)
+    return 0 if result["pass"] else 1
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -444,6 +457,9 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--allow-upscale", action="store_true", help="accept a clean integer upscale (lenient)")
     v.add_argument("--style", action="store_true", help="also report specks, L-doubles, jaggies, near-duplicate colours")
     v.add_argument("--related", action="append", help="compare the first pose to another native sprite sheet (repeatable)")
+    v.add_argument("--cvd", nargs="?", const="all", choices=["all", "protan", "deutan", "tritan"],
+                   help="require palette separation under simulated colour vision (default: all three modes)")
+    v.add_argument("--cvd-threshold", type=finite_number, help="minimum simulated CIE76 distance (default 5)")
     v.set_defaults(fn=cmd_validate)
 
     def quant_args(p, palette_required=False):
@@ -624,6 +640,14 @@ def build_parser() -> argparse.ArgumentParser:
     ol.add_argument("--palette", help="select a darker palette colour for selout")
     ol.add_argument("--diagonal", action="store_true", help="include diagonal neighbours")
     ol.set_defaults(fn=cmd_outline)
+
+    cv = sub.add_parser("cvd", help="simulate colour vision and report palette pairs below a CIE76 threshold")
+    cv.add_argument("image", nargs="?")
+    cv.add_argument("--palette", help="check these colours instead of the visible image colours")
+    cv.add_argument("--mode", choices=["protan", "deutan", "tritan"], default="deutan")
+    cv.add_argument("--threshold", type=finite_number, default=5.0)
+    cv.add_argument("-o", "--output", help="save the simulated image")
+    cv.set_defaults(fn=cmd_cvd)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")

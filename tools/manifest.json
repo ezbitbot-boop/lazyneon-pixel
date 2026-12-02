@@ -5,7 +5,7 @@
   {
    "name": "pixel_validate",
    "description": "Hard gates (size, colours, palette, transparency, seams, sprite consistency, photo SSIM) + fix list. Exit 1 on failure.",
-   "command": "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style]"
+   "command": "lnpx validate IMAGE [--spec spec.json] [--kind sprite|icon|items|tile|photo] [--size WxH] [--frames N] [--colors N] [--palette P] [--transparent require|forbid] [--seamless x|y|xy] [--input SRC] [--style] [--cvd [MODE]] [--cvd-threshold DE]"
   },
   {
    "name": "pixel_quantize",
@@ -91,6 +91,11 @@
    "name": "pixel_outline",
    "description": "Draw a one-pixel solid or selective silhouette outline.",
    "command": "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"
+  },
+  {
+   "name": "pixel_cvd",
+   "description": "Simulate colour vision and report low-separation palette pairs.",
+   "command": "lnpx cvd [IMAGE] [--palette P] [--mode protan|deutan|tritan] [--threshold DE] [-o OUT]"
   },
   {
    "name": "pixel_route",
