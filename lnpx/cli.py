@@ -91,6 +91,16 @@ def cmd_dither(a):
 def cmd_palette(a):
     from . import palettes as P
     from .color import to_hex
+    if a.action == "swap":
+        if not a.target or not a.map:
+            raise ValueError("palette swap needs IMAGE and --map FILE")
+        source = Path(a.target)
+        out, changed = P.swap(open_rgba(source), P.read_swap_map(a.map))
+        path = save(out, a.output or source.with_name(source.stem + "_swap.png"))
+        _emit({"output": str(path), "size": list(out.size), "changed_pixels": changed})
+        return 0
+    if a.map:
+        raise ValueError("--map applies to palette swap")
     if a.action == "apply":
         from .quantize import remap
         if not a.palette or not a.target:
@@ -526,12 +536,13 @@ def build_parser() -> argparse.ArgumentParser:
     d.set_defaults(fn=cmd_dither)
 
     pl = sub.add_parser("palette", help="list/show bundled palettes, extract or convert palette files")
-    pl.add_argument("action", choices=["list", "show", "extract", "apply", "ramp", "lint"])
+    pl.add_argument("action", choices=["list", "show", "extract", "apply", "swap", "ramp", "lint"])
     pl.add_argument("target", nargs="?", default="")
     pl.add_argument("-o", "--output")
     pl.add_argument("--colors", type=positive_int)
     pl.add_argument("--method", default="kmeans", choices=["kmeans", "mediancut", "octree"])
     pl.add_argument("--palette", help="target palette for apply")
+    pl.add_argument("--map", help="JSON object mapping exact RGB colours for swap")
     pl.add_argument("--steps", type=positive_int, default=5)
     pl.add_argument("--hue-step", type=finite_number, default=20, help="degrees per ramp step")
     pl.set_defaults(fn=cmd_palette)

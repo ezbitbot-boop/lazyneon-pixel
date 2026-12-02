@@ -65,6 +65,14 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 팔레트 색 교체 · Palette swap
+
+`lnpx palette swap item.png --map recolour.json -o variant.png`
+
+`recolour.json`에 원래 색과 바꿀 색을 `{"#193050":"#905020","#905020":"#193050"}`처럼 적습니다. 원본 색을 기준으로 한 번씩 교체하므로 두 색을 맞바꿀 수 있습니다.
+
+Each key and value is a three- or six-digit RGB hex colour. The command replaces exact matches on visible pixels in one pass and preserves alpha, unmapped colours and fully transparent pixels. The JSON result includes the number of pixels whose colour changed.
+
 ### 외곽선 · Outline
 
 `lnpx outline sprite.png --selout --palette ramp.hex --diagonal -o edge.png`

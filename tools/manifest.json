@@ -19,8 +19,8 @@
   },
   {
    "name": "pixel_palette",
-   "description": "Exchange, extract or apply a palette, generate and inspect hue-shifted ramps.",
-   "command": "lnpx palette list|show|extract|apply|ramp|lint [TARGET] [--palette P] [--steps N] [-o OUT]"
+   "description": "Exchange, extract or apply a palette, swap exact colours, generate and inspect hue-shifted ramps.",
+   "command": "lnpx palette list|show|extract|apply|swap|ramp|lint [TARGET] [--palette P] [--map recolour.json] [--steps N] [-o OUT]"
   },
   {
    "name": "pixel_downscale",
