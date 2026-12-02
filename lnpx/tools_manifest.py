@@ -32,6 +32,8 @@ TOOLS = [
      "lnpx tile check|preview|offset|template IMAGE [--axes xy] [-o OUT]"),
     ("pixel_bg", "Remove a flat background (border flood fill), binarize alpha, or fill transparency.",
      "lnpx bg remove|binarize|fill IMAGE [--color #hex] [--tolerance 10] -o OUT"),
+    ("pixel_outline", "Draw a one-pixel solid or selective silhouette outline.",
+     "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"),
     ("pixel_route", "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
      "lnpx route TASK TEXT [--quality] [--paid fable|astra]"),
 ]

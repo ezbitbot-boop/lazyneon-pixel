@@ -65,6 +65,14 @@ lnpx sheet export joined.png --frame 32 --format texturepacker --layout array -o
 lnpx sheet validate atlas.json
 ```
 
+### 외곽선 · Outline
+
+`lnpx outline sprite.png --selout --palette ramp.hex --diagonal -o edge.png`
+
+기본값은 4방향 1px 검은 외곽선입니다. `--position inner`는 안쪽 경계에 그리며, `--diagonal`은 대각선 이웃도 포함합니다. 바깥 선을 모두 담으려면 투명 여백 1px을 남기세요.
+
+Any nonzero alpha marks the silhouette. The outer stroke is clipped to the canvas. Inner strokes retain the original alpha. Use `--color '#243040'` for a solid stroke or `--selout` for the shadow end of the adjacent fill's five-step ramp. With a palette, selout chooses the darker swatch nearest that shadow, keeping the fill colour if none is darker. At a junction, cardinal neighbours take priority.
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |

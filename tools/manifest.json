@@ -88,6 +88,11 @@
    "command": "lnpx bg remove|binarize|fill IMAGE [--color #hex] [--tolerance 10] -o OUT"
   },
   {
+   "name": "pixel_outline",
+   "description": "Draw a one-pixel solid or selective silhouette outline.",
+   "command": "lnpx outline IMAGE [--position inner|outer] [--color HEX | --selout] [--palette P] [--diagonal] -o OUT"
+  },
+  {
    "name": "pixel_route",
    "description": "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
    "command": "lnpx route TASK TEXT [--quality] [--paid fable|astra]"

@@ -369,6 +369,16 @@ def cmd_bg(a):
     return 0
 
 
+def cmd_outline(a):
+    from .color import parse_hex
+    from .outline import outline
+    if a.palette and not a.selout:
+        raise ValueError("--palette requires --selout")
+    color = None if a.selout else parse_hex(a.color or "#000")
+    out = outline(open_rgba(a.image), a.position, a.diagonal, color, _palette(a.palette))
+    _emit({"output": str(save(out, _out(a, "_outline"))), "size": list(out.size)})
+    return 0
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -603,6 +613,17 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--global", dest="global_", action="store_true", help="remove the colour everywhere, not only connected to the border")
     b.add_argument("--alpha-threshold", type=alpha_threshold, default=128)
     b.set_defaults(fn=cmd_bg)
+
+    ol = sub.add_parser("outline", help="draw a one-pixel silhouette outline")
+    ol.add_argument("image")
+    ol.add_argument("-o", "--output")
+    ol.add_argument("--position", choices=["inner", "outer"], default="outer")
+    style = ol.add_mutually_exclusive_group()
+    style.add_argument("--color", help="solid outline colour (default black)")
+    style.add_argument("--selout", action="store_true", help="shade the adjacent fill colour")
+    ol.add_argument("--palette", help="select a darker palette colour for selout")
+    ol.add_argument("--diagonal", action="store_true", help="include diagonal neighbours")
+    ol.set_defaults(fn=cmd_outline)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")
