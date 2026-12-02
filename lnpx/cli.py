@@ -412,6 +412,28 @@ def cmd_iso(a):
     _emit(result)
     return 0 if result["pass"] else 1
 
+def cmd_font(a):
+    from . import bitmap_font as font
+    path = Path(a.image)
+    if a.action == "render" and path.suffix.lower() == ".fnt":
+        if a.cell or a.chars is not None or a.proportional:
+            raise ValueError("a .fnt descriptor already specifies the glyph metrics")
+        sheet, glyphs, height = font.load(path)
+    else:
+        if not a.cell or a.chars is None:
+            raise ValueError("a glyph sheet requires --cell WxH and --chars in row-major order")
+        sheet = open_rgba(path)
+        cell = parse_size(a.cell)
+        height = cell[1]
+        glyphs = font.measure(sheet, cell, a.chars, a.proportional)
+    if a.action == "export":
+        output = Path(a.output) if a.output else path.with_suffix(".fnt")
+        _emit(font.export(path, output, sheet, glyphs, height))
+    else:
+        out = font.render(sheet, glyphs, height, a.text)
+        _emit({"output": str(save(out, _out(a, "_text"))), "size": list(out.size)})
+    return 0
+
 def cmd_route(a):
     from .routing import route
     _emit(route(" ".join(a.task), quality=a.quality, paid_opt_in=a.paid))
@@ -693,6 +715,20 @@ def build_parser() -> argparse.ArgumentParser:
     iso.add_argument("--mode", choices=["tile", "line"], default="tile")
     iso.add_argument("--footprint", help="expected occupied width and height, excluding transparent padding")
     iso.set_defaults(fn=cmd_iso)
+
+    ft = sub.add_parser("font", help="export a BMFont descriptor or render text from bitmap glyphs")
+    actions = ft.add_subparsers(dest="action", required=True)
+    for action, description in [("export", "write glyph metrics and a BMFont .fnt file"),
+                                ("render", "draw text from a glyph sheet or exported .fnt")]:
+        fp = actions.add_parser(action, help=description)
+        fp.add_argument("image", help="glyph sheet" if action == "export" else "glyph sheet or .fnt descriptor")
+        fp.add_argument("--cell", required=action == "export", help="sheet cell size WxH")
+        fp.add_argument("--chars", required=action == "export", help="characters assigned to cells in row-major order")
+        fp.add_argument("--proportional", action="store_true", help="advance by ink width plus one pixel")
+        fp.add_argument("-o", "--output")
+        if action == "render":
+            fp.add_argument("--text", required=True, help="text to render, including spaces or newlines")
+        fp.set_defaults(fn=cmd_font)
 
     rt = sub.add_parser("route", help="model routing advice for a pixel-art task (benchmark rounds 2-3)")
     rt.add_argument("task", nargs="+")

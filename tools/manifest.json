@@ -113,6 +113,11 @@
    "command": "lnpx iso IMAGE [--mode tile|line] [--footprint WxH]"
   },
   {
+   "name": "pixel_font",
+   "description": "Export bitmap glyph metrics to BMFont or render native-grid text.",
+   "command": "lnpx font export|render INPUT [--cell WxH --chars TEXT] [--proportional] [--text TEXT] [-o OUT]"
+  },
+  {
    "name": "pixel_route",
    "description": "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
    "command": "lnpx route TASK TEXT [--quality] [--paid fable|astra]"

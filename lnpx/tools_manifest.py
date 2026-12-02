@@ -42,6 +42,8 @@ TOOLS = [
      "lnpx light IMAGE --normal MAP [--direction X Y Z] [--palette P] -o OUT"),
     ("pixel_iso", "Check a diamond footprint or an isolated two-across, one-down line.",
      "lnpx iso IMAGE [--mode tile|line] [--footprint WxH]"),
+    ("pixel_font", "Export bitmap glyph metrics to BMFont or render native-grid text.",
+     "lnpx font export|render INPUT [--cell WxH --chars TEXT] [--proportional] [--text TEXT] [-o OUT]"),
     ("pixel_route", "Model routing advice for a pixel-art task from the benchmark (never launches a model).",
      "lnpx route TASK TEXT [--quality] [--paid fable|astra]"),
 ]

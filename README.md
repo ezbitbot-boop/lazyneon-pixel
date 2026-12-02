@@ -107,6 +107,18 @@ Diffuse intensity is max(0, N·L) for unit vectors. It scales linear RGB before 
 
 Tile mode measures the outer alpha contour of one ground tile. Each edge moves two pixels per row, with two equally wide middle rows for even heights. Line mode expects a single two-pixel run per row moving left or right at a constant slope. A failed size or step check returns exit 1. The bounding box excludes its right and bottom endpoints.
 
+### 비트맵 글꼴 · Bitmap fonts
+
+```sh
+lnpx font export glyphs.png --cell 8x8 --chars 'AB가 ' --proportional -o ui.fnt
+lnpx font render ui.fnt --text '가 AB' -o label.png
+lnpx font render glyphs.png --cell 8x8 --chars 'AB가 ' --text 'AB' -o mono.png
+```
+
+글리프 시트는 투명 배경의 일정한 크기 칸으로 구성합니다. `--chars`에는 왼쪽에서 오른쪽, 위에서 아래 순서로 글자를 적습니다. 공백도 한 칸을 차지합니다. 내보내기는 글리프 사각형, 오프셋, 다음 글자까지의 이동량을 JSON과 .fnt에 기록합니다.
+
+Monospaced rendering preserves cell bearings and advances by the cell width. Proportional mode removes left padding and advances by ink width plus one pixel. A blank glyph advances by half the cell width, rounded down to at least one pixel. Line height and baseline default to the cell height. Keep the sheet at the relative path recorded in the descriptor. Rendering accepts multiline Unicode text, a sheet or a single-page unpacked RGBA text descriptor with no kerning pairs. [BMFont file format](https://www.angelcode.com/products/bmfont/doc/file_format.html)
+
 ## 모델 선택 · Model routing
 
 | Asset | Route |
