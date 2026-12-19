@@ -68,9 +68,8 @@ def join(frames: list[Image.Image], cols: int | None = None, spacing: int = 0, m
 def frames_of(im: Image.Image, frame: tuple[int, int] | None, n: int | None = None) -> list[Image.Image]:
     if frame is None:
         if n and n > 1:
-            frame = (im.width // n, im.height)
-        else:
-            return [im.convert("RGBA")]
+            return split(im, cols=n, rows=1, skip_empty=False)
+        return [im.convert("RGBA")]
     fr = split(im, frame, skip_empty=False)
     if n and n > len(fr):
         raise ValueError("requested more frames than the sheet contains")

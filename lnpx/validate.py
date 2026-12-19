@@ -145,6 +145,10 @@ def sprite_metrics(frames: list[Image.Image]) -> dict:
         bottom_drift = max(abs(v - bottoms[0]) for v in bottoms)
     else:
         center_drift = bottom_drift = None
+    if n > 1:
+        # Ignore RGB hidden under zero alpha when comparing poses and loop changes.
+        clear = Image.new("RGBA", frames[0].size)
+        frames = [Image.alpha_composite(clear, f) for f in frames]
     distinct = len({f.tobytes() for f in frames})
     changes = [_frame_change(frames[i], frames[i + 1]) for i in range(n - 1)]
     loop = _frame_change(frames[-1], frames[0]) if n > 1 else 0.0

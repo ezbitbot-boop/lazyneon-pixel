@@ -170,6 +170,7 @@ def validate(path, image=None, dialect=None, frame=None, margin=0, spacing=0, ex
             if frame:
                 fw, fh = frame
                 if ((right - x, bottom - y) != frame or x < margin or y < margin
+                        or right > texture[0] - margin or bottom > texture[1] - margin
                         or (x - margin) % (fw + spacing) or (y - margin) % (fh + spacing)):
                     errors.append(f"{name} is off the declared frame grid")
             for other, (ox, oy, ex, ey) in boxes.items():
