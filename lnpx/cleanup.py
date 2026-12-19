@@ -235,9 +235,8 @@ def fix(im: Image.Image, threshold: int = 128, merge_de: float = 3.0, specks: bo
         pairs, _ = near_duplicates(px, merge_de)
         remap = {}
         for b, a, _ in pairs:
-            while a in remap:
-                a = remap[a]
-            if b != a:
+            # Targets come first in frequency order. Chaining through one can exceed merge_de.
+            if a not in remap:
                 remap[b] = a
         if remap:
             px = [remap.get(p, p) for p in px]

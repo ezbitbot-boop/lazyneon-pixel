@@ -127,6 +127,9 @@ def build_palette(im: Image.Image, n: int, method: str = "kmeans", threshold: in
     if method == "kmeans":
         return kmeans(cols, n)
     if method == "octree":
+        # FASTOCTREE can combine nearby shades even when no reduction is needed.
+        if len(cols) <= n:
+            return [c for c, _ in cols]
         return octree(im, n, threshold)
     raise ValueError(f"unknown method {method!r} (choose {', '.join(METHODS)})")
 

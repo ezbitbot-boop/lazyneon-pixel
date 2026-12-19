@@ -186,7 +186,7 @@ def detect_grid(im: Image.Image, pmin: float = 2.0, pmax: float | None = None) -
     """Estimate rectangular cells, keeping native resolution when both axes lack evidence."""
     from .metrics import detect_integer_grid
     col, row = _profiles(im)
-    exact = detect_integer_grid(im, tol=0) if any(col) and any(row) else None
+    exact = detect_integer_grid(im, tol=0) if any(col) or any(row) else None
     if exact:
         px = py = exact[0]
         phx = phy = 0.0

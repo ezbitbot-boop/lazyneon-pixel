@@ -59,7 +59,7 @@ def read_file(path) -> list[RGB]:
             rgba = im.convert("RGBA")
         cols = [px[:3] for px in flat_data(rgba) if px[3] > 0]
         return _dedupe(cols)
-    text = p.read_text(encoding="utf-8", errors="replace")
+    text = p.read_text(encoding="utf-8-sig", errors="replace")
     if ext == ".json":
         d = json.loads(text)
         cols = d["colors"] if isinstance(d, dict) else d
