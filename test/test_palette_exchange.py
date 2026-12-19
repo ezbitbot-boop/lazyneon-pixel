@@ -6,6 +6,14 @@ from lnpx.color import parse_hex
 
 
 class PaletteExchangeTests(CliCase):
+    def test_utf8_bom_preserves_first_colour_and_format_headers(self):
+        for suffix in ("hex", "gpl", "pal", "json", "txt"):
+            with self.subTest(suffix=suffix):
+                path = self.root / f"tones.{suffix}"
+                self.cli("palette", "show", "#0f30ac,#fedf14", "-o", path)
+                path.write_text(path.read_text(encoding="utf-8"), encoding="utf-8-sig")
+                self.assertEqual(self.cli("palette", "show", path)["colors"], ["#0f30ac", "#fedf14"])
+
     def test_aseprite_contains_a_decodable_swatch_cel(self):
         path = self.root / "tones.ase"
         source = self.root / "tones.hex"
