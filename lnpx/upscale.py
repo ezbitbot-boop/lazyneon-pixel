@@ -91,8 +91,8 @@ def rotate(im: Image.Image, angle: float, method: str = "rotsprite", expand: boo
     """Rotate counter-clockwise by `angle` degrees without inventing colours."""
     im = im.convert("RGBA")
     a = angle % 360
-    if a in (0, 90, 180, 270) and (expand or im.width == im.height or a in (0, 180)):
-        return im if a == 0 else im.transpose({90: Image.ROTATE_90, 180: Image.ROTATE_180, 270: Image.ROTATE_270}[a])
+    if a in (0, 90, 180, 270):
+        return im.rotate(a, expand=expand)
     w, h = im.size
     t = math.radians(angle)
     cos, sin = math.cos(t), math.sin(t)
