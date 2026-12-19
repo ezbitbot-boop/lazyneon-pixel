@@ -23,6 +23,15 @@ class SheetTests(CliCase):
         self.assertIn("error", self.cli("sheet", "split", path, "--frame", "4x4", status=2))
         self.assertIn("error", self.cli("sheet", "export", path, "--frame", "4x4", status=2))
 
+    def test_align_rejects_uneven_inferred_frames_before_overwriting(self):
+        path = self.put(Image.new("RGBA", (6, 1), "red"))
+        original = path.read_bytes()
+        self.assertIn("error", self.cli("sheet", "align", path, "--frames", 4, status=2))
+        self.assertEqual(path.read_bytes(), original)
+        subset = self.result_image("sheet", "align", path, "--frame", 1, "--frames", 4,
+                                   "-o", self.root / "subset.png")
+        self.assertEqual(subset.size, (4, 1))
+
     def test_frame_alignment_and_onion_strip(self):
         path = self.put(walk_sheet(3, drift=1))
         result = self.cli("sheet", "align", path, "--frame", 32, "-o", self.root / "aligned.png")
@@ -132,6 +141,20 @@ class ContactCaptionTests(CliCase):
 
 
 class AtlasGridTests(CliCase):
+    def test_grid_rejects_frames_inside_trailing_margins(self):
+        path = self.put(Image.new("RGBA", (6, 6), "green"))
+        grid = ["--frame", 2, "--margin", 2]
+        meta = Path(self.cli("sheet", "export", path, *grid)["output"])
+        self.assertTrue(self.cli("sheet", "validate", meta, *grid)["pass"])
+        doc = json.loads(meta.read_text())
+        rect = next(iter(doc["frames"].values()))["frame"]
+        for x, y in [(4, 2), (2, 4)]:
+            with self.subTest(x=x, y=y):
+                rect.update(x=x, y=y)
+                meta.write_text(json.dumps(doc))
+                result = self.cli("sheet", "validate", meta, *grid, status=1)
+                self.assertTrue(any("grid" in error for error in result["errors"]))
+
     def test_check_declared_grid_and_count_with_gutters(self):
         frames = [self.put(character(phase=i), f"{i}.png") for i in range(2)]
         image = self.cli("sheet", "join", *frames, "--margin", 2, "--spacing", 3,
