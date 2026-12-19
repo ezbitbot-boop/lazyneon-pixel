@@ -36,6 +36,16 @@ class ValidationTests(CliCase):
         self.put(sheet)
         self.assertEqual(self.cli(*args, status=1)["failed"], ["animated"])
 
+    def test_hidden_rgb_does_not_animate_a_frozen_sprite(self):
+        sheet = Image.new("RGBA", (64, 32))
+        sheet.paste(character(), (0, 0))
+        sheet.paste(character(), (32, 0))
+        sheet.putpixel((32, 0), (255, 0, 0, 0))
+        result = self.cli("validate", self.put(sheet), "--kind", "sprite", "--size", 32, "--frames", 2, status=1)
+        self.assertEqual(result["failed"], ["animated"])
+        self.assertEqual(result["metrics"]["sprite"]["distinct_frames"], 1)
+        self.assertIsNone(result["metrics"]["sprite"]["loop_ratio"])
+
     def test_photo_identity_and_unrelated_colors(self):
         src = self.put(photo(24, 24))
         args = ["--kind", "photo", "--size", 24, "--input", src]

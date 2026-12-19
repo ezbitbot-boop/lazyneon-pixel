@@ -382,7 +382,7 @@ def cmd_bg(a):
     elif a.action == "binarize":
         out = B.binarize(im, a.alpha_threshold)
     elif a.action == "fill":
-        out = B.fill(im, a.color or "#000000")
+        out = B.fill(im, a.color or "#000000", a.alpha_threshold)
     else:
         raise ValueError(f"unknown bg action {a.action}")
     p = save(out, _out(a, f"_{a.action}"))

@@ -148,6 +148,27 @@ class ImageTests(CliCase):
         self.assertEqual(self.result_image("bg", "fill", self.put(out), "--color", "#123456").getpixel((0, 0)),
                          (18, 52, 86, 255))
 
+    def test_bg_remove_counts_each_border_pixel_once(self):
+        for w, h in [(4, 3), (5, 1), (1, 5)]:
+            with self.subTest(size=(w, h)):
+                im = Image.new("RGB", (w, h), "white")
+                corners = {(x, y) for x in (0, w - 1) for y in (0, h - 1)}
+                for point in corners:
+                    im.putpixel(point, (0, 0, 0))
+                result = self.cli("bg", "remove", self.put(im))
+                self.assertEqual(result["color"], "#ffffff")
+                self.assertEqual(result["removed"], w * h - len(corners))
+                out = open_rgba(result["output"])
+                for point in corners:
+                    self.assertEqual(out.getpixel(point), (0, 0, 0, 255))
+
+    def test_bg_fill_respects_alpha_threshold(self):
+        im = Image.new("RGBA", (2, 1), (255, 0, 0, 199))
+        im.putpixel((1, 0), (255, 0, 0, 200))
+        out = self.result_image("bg", "fill", self.put(im), "--color", "#0000ff", "--alpha-threshold", 200)
+        self.assertEqual(out.getpixel((0, 0)), (0, 0, 255, 255))
+        self.assertEqual(out.getpixel((1, 0)), (255, 0, 0, 255))
+
     def test_lint_locates_palette_alpha_and_detached_regions(self):
         im = Image.new("RGBA", (10, 7))
         im.paste("white", (0, 0, 3, 3))

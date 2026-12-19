@@ -15,8 +15,11 @@ CLEAR = (0, 0, 0, 0)
 def border_color(im: Image.Image):
     w, h = im.size
     px = pixels(im)
-    ring = [px[x] for x in range(w)] + [px[(h - 1) * w + x] for x in range(w)]
-    ring += [px[y * w] for y in range(h)] + [px[y * w + w - 1] for y in range(h)]
+    if w == 1 or h == 1:
+        ring = px
+    else:
+        ring = px[:w] + px[-w:]
+        ring += [px[y * w] for y in range(1, h - 1)] + [px[y * w + w - 1] for y in range(1, h - 1)]
     return Counter(p[:3] for p in ring if p[3] > 0).most_common(1)[0][0] if any(p[3] > 0 for p in ring) else None
 
 
@@ -59,7 +62,7 @@ def binarize(im: Image.Image, threshold: int = 128) -> Image.Image:
     return from_pixels(im.width, im.height, [(p[0], p[1], p[2], 255) if p[3] >= threshold else CLEAR for p in pixels(im)])
 
 
-def fill(im: Image.Image, color: str = "#000000") -> Image.Image:
+def fill(im: Image.Image, color: str = "#000000", threshold: int = 128) -> Image.Image:
     base = Image.new("RGBA", im.size, parse_hex(color) + (255,))
-    base.alpha_composite(binarize(im))
+    base.alpha_composite(binarize(im, threshold))
     return base
