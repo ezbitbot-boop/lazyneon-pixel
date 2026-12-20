@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed atlas validation of TexturePacker `rotated` frames: `frame.w`/`frame.h` are the unrotated size and the sprite occupies `h × w` on the texture, as pixi.js and Phaser read it. Valid rotated atlases were reported outside the texture, and overlaps with their packed area went unseen.
+
 ## 0.1.0
 
 - Added native-grid validation, actionable fix lists and cross-animation pose checks based on the pixel-art benchmark.

@@ -58,6 +58,25 @@ class SheetTests(CliCase):
                     self.assertEqual(records[2]["pivot"], dict(x=.5, y=.5))
                 self.assertEqual(self.cli("sheet", "validate", meta)["format"], dialect)
 
+    def test_texturepacker_rotated_frame_keeps_unrotated_size_and_occupies_swapped_area(self):
+        # TexturePacker JSON: frame.w/h are the unrotated sprite size; a rotated sprite
+        # occupies h x w on the texture (pixi.js Spritesheet and Phaser read it this way).
+        texture = self.put(Image.new("RGBA", (5, 2)), "packed.png")
+        def record(x, w, h, rotated, trimmed=False, sx=0, full=None):
+            return {"frame": dict(x=x, y=0, w=w, h=h), "rotated": rotated, "trimmed": trimmed,
+                    "spriteSourceSize": dict(x=sx, y=0, w=w, h=h), "sourceSize": full or dict(w=w, h=h)}
+        def errors(frames, status=1):
+            meta = self.root / "packed.json"
+            meta.write_text(json.dumps({"frames": frames, "meta": {"image": texture.name, "size": dict(w=5, h=2)}}))
+            return self.cli("sheet", "validate", meta, "--format", "texturepacker", status=status)["errors"]
+        self.assertEqual(errors({"tall": record(0, 2, 3, True),
+                                 "trim": record(3, 2, 2, True, True, 1, dict(w=4, h=2))}, status=0), [])
+        self.assertTrue(any("overlaps" in e for e in errors({"tall": record(0, 2, 3, True), "box": record(2, 2, 2, False)})))
+        self.assertTrue(any("outside texture" in e for e in errors({"tall": record(3, 2, 3, True)})))
+        # The old reading (frame = packed area, source = swapped) no longer passes.
+        swapped = dict(record(0, 3, 2, True), spriteSourceSize=dict(x=0, y=0, w=2, h=3), sourceSize=dict(w=2, h=3))
+        self.assertTrue(errors({"tall": swapped}))
+
     def test_atlas_detects_geometry_timing_and_tag_corruption(self):
         path = self.put(walk_sheet())
         meta = Path(self.cli("sheet", "export", path, "--frame", 32, "--layout", "array",
