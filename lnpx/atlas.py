@@ -59,16 +59,18 @@ def _rect(obj):
 
 def _frame(record, dialect, texture):
     x, y, w, h = _rect(record.get("frame"))
-    if x + w > texture[0] or y + h > texture[1]:
-        raise ValueError("frame outside texture")
     for flag in ("trimmed", "rotated"):
         if type(record.get(flag)) is not bool:
             raise ValueError(f"{flag} must be a boolean")
+    # frame.w/h is the unrotated sprite size; a rotated sprite occupies h x w on the texture.
+    pw, ph = (h, w) if record["rotated"] else (w, h)
+    if x + pw > texture[0] or y + ph > texture[1]:
+        raise ValueError("frame outside texture")
     sx, sy, sw, sh = _rect(record.get("spriteSourceSize"))
     full = _integers(record.get("sourceSize"), ("w", "h"))
     if sx + sw > full[0] or sy + sh > full[1]:
         raise ValueError("trim rectangle outside source")
-    if (sw, sh) != ((h, w) if record["rotated"] else (w, h)):
+    if (sw, sh) != (w, h):
         raise ValueError("source rectangle does not match packed size")
     if not record["trimmed"] and (sx or sy or (sw, sh) != full):
         raise ValueError("untrimmed frame must cover source")
@@ -78,7 +80,7 @@ def _frame(record, dialect, texture):
         pivot = record["pivot"]
         if not isinstance(pivot, dict) or any(type(pivot.get(k)) not in (int, float) for k in ("x", "y")):
             raise ValueError("pivot needs numeric x and y")
-    return x, y, x + w, y + h
+    return x, y, x + pw, y + ph
 
 
 def _unique_keys(pairs):
